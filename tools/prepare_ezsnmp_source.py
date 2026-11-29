@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Provision the pinned CalSemVer alpha ezsnmp C++17 SessionBase source tree."""
+"""Provision the pinned CalSemVer ezsnmp C++17 SessionBase source tree (git submodule)."""
 
 from __future__ import annotations
 
@@ -12,11 +12,31 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EZSNMP_REPO_URL = "https://github.com/carlkidcrypto/ezsnmp.git"
-EZSNMP_CALSEMVER_TAG = "v2026.11.24b0"
+EZSNMP_CALSEMVER_TAG = "v2026.11.28"
+
+
+def _try_init_submodule(git_bin: str, dest: Path) -> bool:
+    """Initialize third_party/ezsnmp git submodule if .gitmodules is present."""
+    if not (REPO_ROOT / ".gitmodules").is_file():
+        return False
+    max_retries = 3
+    for attempt in range(1, max_retries + 1):
+        try:
+            subprocess.run(
+                [git_bin, "submodule", "update", "--init", "--depth", "1", "third_party/ezsnmp"],
+                cwd=str(REPO_ROOT),
+                check=True,
+            )
+            if (dest / "ezsnmp" / "include" / "sessionbase.h").is_file():
+                return True
+        except subprocess.CalledProcessError:
+            if attempt < max_retries:
+                time.sleep(2 * attempt)
+    return False
 
 
 def ensure_ezsnmp_source(target_dir: Path | None = None, tag: str = EZSNMP_CALSEMVER_TAG) -> Path:
-    """Locate third_party/ezsnmp or ../ezsnmp, or clone pinned tag into third_party/ezsnmp."""
+    """Locate third_party/ezsnmp submodule or ../ezsnmp, or clone pinned tag into third_party/ezsnmp."""
     env_dir = os.environ.get("EZSNMP_SOURCE_DIR", "").strip()
     if env_dir:
         cand = Path(env_dir).resolve()
@@ -27,6 +47,10 @@ def ensure_ezsnmp_source(target_dir: Path | None = None, tag: str = EZSNMP_CALSE
     if target_dir is None and (vendored / "ezsnmp" / "include" / "sessionbase.h").is_file():
         return vendored
 
+    git_bin = shutil.which("git")
+    if target_dir is None and git_bin and _try_init_submodule(git_bin, vendored):
+        return vendored
+
     sibling = (REPO_ROOT.parent / "ezsnmp").resolve()
     if target_dir is None and (sibling / "ezsnmp" / "include" / "sessionbase.h").is_file():
         return sibling
@@ -35,7 +59,6 @@ def ensure_ezsnmp_source(target_dir: Path | None = None, tag: str = EZSNMP_CALSE
     if (dest / "ezsnmp" / "include" / "sessionbase.h").is_file():
         return dest
 
-    git_bin = shutil.which("git")
     if not git_bin:
         raise RuntimeError("git is required to fetch carlkidcrypto/ezsnmp sources")
 

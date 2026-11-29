@@ -224,6 +224,13 @@ def test_smart_workflow_triggers_and_runners() -> None:
             or "third-party-path: 'third_party/ezsnmp'" in wf_content
         ), f"{wf_name} must target third_party/ezsnmp"
 
+    # ezsnmp is tracked as a git submodule under third_party/ezsnmp
+    gitmodules_path = REPO_ROOT / ".gitmodules"
+    assert gitmodules_path.is_file(), ".gitmodules must exist for third_party/ezsnmp submodule"
+    gitmodules = gitmodules_path.read_text(encoding="utf-8")
+    assert "path = third_party/ezsnmp" in gitmodules
+    assert "url = https://github.com/carlkidcrypto/ezsnmp.git" in gitmodules
+
 
 def test_codecov_configuration() -> None:
     codecov_path = REPO_ROOT / "codecov.yml"
