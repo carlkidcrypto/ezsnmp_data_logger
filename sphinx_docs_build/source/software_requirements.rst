@@ -475,12 +475,13 @@ Testing, Documentation & CI/CD Requirements
   **Shall** dynamically discover all supported locales from
   ``ezsnmp_data_logger/gui/locale.json``, execute
   ``python_tests/test_gui_screenshots.py`` across every OS (``ubuntu-latest``,
-  ``macos-latest``, ``windows-latest``) and locale on every pull request and
-  published release, upload per-OS/locale screenshot artifacts
-  (``gui-screenshots_<os>_<locale>``), always publish captured PNGs to an
-  orphan ``ci-screenshots`` branch with a collapsible sticky pull request
-  comment (``<!-- gui-screenshots-report -->``) on same-repository pull
-  requests, and package per-OS/locale ZIP archives
+  ``macos-latest``, ``windows-latest``) and locale on pull requests whenever
+  source code changes (via smart file-change detection) as well as on published
+  releases and ``workflow_dispatch``, upload per-OS/locale screenshot artifacts
+  (``gui-screenshots_<os>_<locale>``), publish captured PNGs to an orphan
+  ``ci-screenshots`` branch with a collapsible sticky pull request comment
+  (``<!-- gui-screenshots-report -->``) whenever screenshots run on
+  same-repository pull requests, and package per-OS/locale ZIP archives
   (``ezsnmp_data_logger-gui-screenshots-<os>-<locale>.zip``) for upload as
   GitHub Release assets when a release is published (``release: [published]``)
   with Immutable Releases protection.
