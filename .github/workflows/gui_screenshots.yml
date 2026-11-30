@@ -1,0 +1,272 @@
+---
+name: GUI Screenshot Tests
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ezsnmp_data_logger/gui/**'
+      - 'python_tests/test_gui_screenshots.py'
+      - '.github/workflows/gui_screenshots.yml'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'sphinx_docs_build/**'
+      - 'README.rst'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-syntax:
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_verify_syntax.yml@f1f9056d69addcc7b59be128e417a9e7338cbdab
+
+  check-source-changes:
+    needs: verify-syntax
+    if: always() && (needs.verify-syntax.result == 'success' || needs.verify-syntax.result == 'skipped')
+    runs-on: ubuntu-latest
+    outputs:
+      run_job: ${{ steps.changed-files.outputs.any_changed }}
+      locales: ${{ steps.discover-locales.outputs.locales }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes in GUI or screenshot tests
+        id: changed-files
+        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@f1f9056d69addcc7b59be128e417a9e7338cbdab
+        with:
+          files: |
+            ezsnmp_data_logger/gui/**
+            ezsnmp_data_logger/cli.py
+            ezsnmp_data_logger/__init__.py
+            python_tests/test_gui_screenshots.py
+            include/**
+            src/**
+            interface/**
+            setup.py
+            pyproject.toml
+            .gitmodules
+            third_party/ezsnmp
+            .github/workflows/gui_screenshots.yml
+
+      - name: Discover supported GUI locales
+        id: discover-locales
+        run: |
+          LOCALES=$(python3 -c "
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path('ezsnmp_data_logger/gui/locale.json').read_text(encoding='utf-8'))
+          langs = {'en'}
+          for entry in catalog.values():
+              if isinstance(entry, dict):
+                  langs.update(k.strip().lower() for k in entry.keys() if isinstance(k, str))
+          print(json.dumps(sorted(langs)))
+          ")
+          echo "Discovered GUI locales: ${LOCALES}"
+          echo "locales=${LOCALES}" >> "$GITHUB_OUTPUT"
+
+  gui-screenshots:
+    name: GUI Screenshots (${{ matrix.os }} / ${{ matrix.locale }})
+    needs: [verify-syntax, check-source-changes]
+    if: needs.check-source-changes.outputs.run_job == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        locale: ${{ fromJson(needs.check-source-changes.outputs.locales) }}
+    steps:
+      - name: Checkout ezsnmp_data_logger (with ezsnmp submodule)
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Provision embedded SQLite3 amalgamation
+        run: python tools/prepare_sqlite3_amalgamation.py
+
+      - name: Install SWIG and Playwright Chromium
+        uses: carlkidcrypto/os-specific-runner@8bf8551e08c48d9b72f768392e692fad5bb169e7 # v2.5.0
+        with:
+          linux: |
+            sudo apt-get update
+            sudo apt-get install -y g++ swig
+            python -m pip install --upgrade pip setuptools wheel pytest playwright
+            python -m playwright install chromium --with-deps
+          macos: |
+            brew install swig
+            python -m pip install --upgrade pip setuptools wheel pytest playwright
+            python -m playwright install chromium
+          windows: |
+            choco install swig -y
+            python -m pip install --upgrade pip setuptools wheel pytest playwright
+            python -m playwright install chromium
+
+      - name: Build extension & capture GUI screenshots (${{ matrix.os }} / ${{ matrix.locale }})
+        env:
+          EZSNMP_DL_SCREENSHOT_DIR: gui_screenshots/${{ matrix.os }}/${{ matrix.locale }}
+          EZSNMP_DL_SCREENSHOT_LOCALE: ${{ matrix.locale }}
+        run: |
+          python setup.py build_ext --inplace
+          python -m pytest -v python_tests/test_gui_screenshots.py
+
+      - name: Upload GUI Screenshots Artifact (${{ matrix.os }} / ${{ matrix.locale }})
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gui-screenshots_${{ matrix.os }}_${{ matrix.locale }}
+          path: gui_screenshots/${{ matrix.os }}/${{ matrix.locale }}/*.png
+          if-no-files-found: ignore
+
+  comment-gui-screenshots:
+    name: Comment Web Studio GUI Screenshots
+    runs-on: ubuntu-latest
+    needs: gui-screenshots
+    if: >-
+      always() &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.gui-screenshots.result != 'skipped'
+    permissions:
+      pull-requests: write
+      contents: write
+    steps:
+      - name: Download All GUI Screenshots Artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: gui-screenshots_*
+          path: downloaded-screenshots
+          merge-multiple: false
+
+      - name: Publish screenshots to ci-screenshots branch and build comment
+        id: publish-screenshots
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          PNGS=(downloaded-screenshots/gui-screenshots_*/*.png)
+          if [ ${#PNGS[@]} -eq 0 ]; then
+            echo "has_screenshots=false" >> "$GITHUB_OUTPUT"
+            echo "No GUI screenshots found; skipping PR comment."
+            exit 0
+          fi
+
+          REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          WORK_DIR="/tmp/ci-screenshots-repo"
+          rm -rf "$WORK_DIR"
+          mkdir -p "$WORK_DIR"
+          cd "$WORK_DIR"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "$REPO_URL"
+
+          if git ls-remote --exit-code --heads origin ci-screenshots >/dev/null 2>&1; then
+            git fetch --depth 1 origin ci-screenshots
+            git checkout -q -B ci-screenshots FETCH_HEAD
+          else
+            git checkout -q --orphan ci-screenshots
+          fi
+
+          DEST="pr-${PR_NUMBER}"
+          rm -rf "$DEST"
+          mkdir -p "$DEST"
+
+          for dir in "${GITHUB_WORKSPACE}"/downloaded-screenshots/gui-screenshots_*; do
+            [ -d "$dir" ] || continue
+            base=$(basename "$dir")
+            # Format: gui-screenshots_<os>_<locale>
+            rest="${base#gui-screenshots_}"
+            os_name="${rest%%_*}"
+            locale_name="${rest#*_}"
+            mkdir -p "${DEST}/${os_name}/${locale_name}"
+            cp "$dir"/*.png "${DEST}/${os_name}/${locale_name}/"
+          done
+
+          git add "$DEST"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "ci(screenshots): update Web Studio screenshots for PR #${PR_NUMBER}"
+            for attempt in 1 2 3; do
+              if git push -q origin ci-screenshots; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Failed to push ci-screenshots after 3 attempts" >&2
+                exit 1
+              fi
+              git fetch --depth 1 origin ci-screenshots
+              git rebase -q origin/ci-screenshots
+            done
+          fi
+
+          SHOT_SHA=$(git rev-parse HEAD)
+          COMMENT_FILE="/tmp/gui_screenshots_comment.md"
+          {
+            echo "<!-- gui-screenshots-report -->"
+            echo "## Web Studio GUI Screenshots 🖼️"
+            echo ""
+            for dir in "${GITHUB_WORKSPACE}"/downloaded-screenshots/gui-screenshots_*; do
+              [ -d "$dir" ] || continue
+              base=$(basename "$dir")
+              rest="${base#gui-screenshots_}"
+              os_name="${rest%%_*}"
+              locale_name="${rest#*_}"
+              imgs=("$dir"/*.png)
+              [ ${#imgs[@]} -gt 0 ] || continue
+              echo "<details>"
+              echo "<summary>📸 ${os_name} — locale \`${locale_name}\` (${#imgs[@]} screenshots — click to expand)</summary>"
+              echo ""
+              for img in "${imgs[@]}"; do
+                fname=$(basename "$img")
+                label=$(echo "${fname%.png}" | sed -E 's/^[0-9]+_//; s/_/ /g')
+                url="https://raw.githubusercontent.com/${REPO}/${SHOT_SHA}/${DEST}/${os_name}/${locale_name}/${fname}"
+                echo "#### ${label}"
+                echo "![${os_name} ${locale_name} ${label}](${url})"
+                echo ""
+              done
+              echo "</details>"
+              echo ""
+            done
+            echo "---"
+            echo "Artifacts: [Workflow Run #${GITHUB_RUN_ID}](${RUN_URL})"
+          } > "$COMMENT_FILE"
+
+          echo "has_screenshots=true" >> "$GITHUB_OUTPUT"
+
+      - name: Find existing GUI screenshots comment (PR)
+        id: find-screenshots-comment
+        if: steps.publish-screenshots.outputs.has_screenshots == 'true'
+        uses: peter-evans/find-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-author: 'github-actions[bot]'
+          body-includes: '<!-- gui-screenshots-report -->'
+
+      - name: Post collapsible GUI screenshots comment (PR)
+        if: steps.publish-screenshots.outputs.has_screenshots == 'true'
+        uses: peter-evans/create-or-update-comment@db6c44fe5aad4bd01ab237120b70a9e4cb1e7078 # v5
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          comment-id: ${{ steps.find-screenshots-comment.outputs.comment-id }}
+          edit-mode: replace
+          body-path: /tmp/gui_screenshots_comment.md

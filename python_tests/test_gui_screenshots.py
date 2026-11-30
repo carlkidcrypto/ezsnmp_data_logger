@@ -16,12 +16,13 @@ from pathlib import Path
 import pytest
 
 from ezsnmp_data_logger.gui.cli_bridge import CliSubprocessBridge
+from ezsnmp_data_logger.gui.locale_manager import LocaleManager
 from ezsnmp_data_logger.gui.server import StudioHttpServer
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
-def _write_stub_config(tmp_path: Path) -> Path:
+def _write_stub_config(tmp_path: Path, locale: str = "en") -> Path:
     cfg_path = tmp_path / "screenshot_config.json"
     db_path = tmp_path / "telemetry.sqlite"
     cfg = {
@@ -71,7 +72,7 @@ def _write_stub_config(tmp_path: Path) -> Path:
         "gui": {
             "frontend": "web",
             "theme": "dark",
-            "locale": "en",
+            "locale": locale,
         },
     }
     cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
@@ -92,13 +93,15 @@ def test_web_studio_gui_screenshots(tmp_path: Path) -> None:
         reason="playwright is not installed in this environment",
     )
 
+    locale = os.environ.get("EZSNMP_DL_SCREENSHOT_LOCALE", "en").strip().lower() or "en"
     out_dir_env = os.environ.get("EZSNMP_DL_SCREENSHOT_DIR", "").strip()
     out_dir = Path(out_dir_env).resolve() if out_dir_env else (tmp_path / "gui_screenshots")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    cfg_path = _write_stub_config(tmp_path)
+    cfg_path = _write_stub_config(tmp_path, locale=locale)
     bridge = CliSubprocessBridge(cfg_path)
-    server = StudioHttpServer(("127.0.0.1", 0), bridge)
+    locale_mgr = LocaleManager(locale=locale)
+    server = StudioHttpServer(("127.0.0.1", 0), bridge, locale_mgr=locale_mgr)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
