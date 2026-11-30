@@ -78,6 +78,7 @@ sphinx_docs_build/landing/.doctrees/
 
 # Runtime data output
 data/
+gui_screenshots/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
