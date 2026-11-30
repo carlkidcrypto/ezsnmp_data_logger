@@ -16,6 +16,14 @@ on:
       - '.github/workflows/gui_screenshots.yml'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.rst'
+      - 'docs/**'
+      - 'sphinx_docs_build/**'
+      - 'README.rst'
+      - 'CHANGELOG.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:
@@ -38,14 +46,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check for changes in GUI or screenshot tests
+      - name: Check for changes in source code or screenshot tests
         id: changed-files
         uses: carlkidcrypto/shared-workflows/actions/check-source-changes@f1f9056d69addcc7b59be128e417a9e7338cbdab
         with:
           files: |
-            ezsnmp_data_logger/gui/**
-            ezsnmp_data_logger/cli.py
-            ezsnmp_data_logger/__init__.py
+            ezsnmp_data_logger/**
+            configs/**
             python_tests/test_gui_screenshots.py
             include/**
             src/**
@@ -76,7 +83,6 @@ jobs:
     name: GUI Screenshots (${{ matrix.os }} / ${{ matrix.locale }})
     needs: [verify-syntax, check-source-changes]
     if: >-
-      github.event_name == 'pull_request' ||
       github.event_name == 'release' ||
       github.event_name == 'workflow_dispatch' ||
       needs.check-source-changes.outputs.run_job == 'true'
