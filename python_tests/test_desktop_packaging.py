@@ -125,7 +125,7 @@ def test_package_linux_artifacts_deb_and_tarball(tmp_path: Path) -> None:
 
     artifacts = package_linux_artifacts(
         dist_dir=tmp_path,
-        version="2026.11.24b0",
+        version="2026.11.29",
         arch="x64",
         skip_deb=False,
         skip_rpm=True,
@@ -135,7 +135,7 @@ def test_package_linux_artifacts_deb_and_tarball(tmp_path: Path) -> None:
     assert "EzSnmpDataLogger-Linux-x64" in names
     assert "EzSnmpDataLogger-Linux-x64.tar.gz" in names
     assert "EzSnmpDataLogger-Linux-x64.deb" in names
-    assert "ezsnmp-data-logger_2026.11.24b0_amd64.deb" in names
+    assert "ezsnmp-data-logger_2026.11.29_amd64.deb" in names
 
     # Verify tarball contents
     tar_path = tmp_path / "EzSnmpDataLogger-Linux-x64.tar.gz"
@@ -199,7 +199,7 @@ def test_desktop_distribution_workflow_configuration() -> None:
     assert "dist/*.tar.gz" in content
     assert "gh release upload" in content
     assert "$ErrorActionPreference = 'Stop'" in content
-    assert "pip install --pre" in content
+    assert "pip install --upgrade" in content
     assert "C:\\Windows\\System32;C:\\Windows" in content
     assert "cli init-config" in content
     assert "cli validate" in content

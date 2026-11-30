@@ -2,7 +2,7 @@
 ; Cross-platform SNMP Telemetry Engine
 
 #ifndef AppVersion
-#define AppVersion "2026.11.24b0"
+#define AppVersion "2026.11.29"
 #endif
 
 #ifndef AppArch
