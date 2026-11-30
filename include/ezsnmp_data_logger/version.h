@@ -12,8 +12,8 @@ namespace ezsnmp_data_logger {
 std::string version() noexcept;
 
 /**
- * @brief Return the standardized CalSemVer beta baseline version of ezsnmp targeted by this build.
- * @return Target ezsnmp CalSemVer string (e.g. "2026.11.24b0").
+ * @brief Return the standardized CalSemVer baseline version of ezsnmp targeted by this build.
+ * @return Target ezsnmp CalSemVer string (e.g. "2026.11.28").
  */
 std::string ezsnmp_target_version() noexcept;
 

@@ -56,7 +56,6 @@ bindings/**/runtimes/
 bindings/go/lib/
 generated_swig/
 third_party/sqlite3/
-third_party/ezsnmp/
 loader.sce
 
 # Documentation builds (matching ezsnmp / purpleair repos)

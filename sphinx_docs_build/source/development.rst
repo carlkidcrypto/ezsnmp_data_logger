@@ -7,9 +7,9 @@ This guide covers building the self-contained C++17 engine, running GoogleTest a
 CalSemVer Alpha Standardization
 ===============================
 
-``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.DaN`, currently ``2026.11.24b0``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.24b0``, git tag ``v2026.11.24b0``) until a stable CalSemVer release is published.
+``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.DaN`, currently ``2026.11.24b0``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
 
-Always pass ``--pre`` when installing ``ezsnmp`` or ``ezsnmp-data-logger`` from PyPI during the alpha testing period:
+Always pass ``--pre`` when installing pre-release builds from PyPI:
 
 .. code-block:: bash
 
@@ -18,10 +18,11 @@ Always pass ``--pre`` when installing ``ezsnmp`` or ``ezsnmp-data-logger`` from 
 Provisioning Self-Contained Native Sources
 ==========================================
 
-Before compiling from a fresh git clone, provision the SHA-256-verified SQLite3 C amalgamation (`third_party/sqlite3/`) and pinned ``ezsnmp`` ``v2026.11.24b0`` C++17 sources:
+Before compiling from a fresh git clone, initialize the ``third_party/ezsnmp`` git submodule (``v2026.11.28``) and provision the SHA-256-verified SQLite3 C amalgamation (`third_party/sqlite3/`):
 
 .. code-block:: bash
 
+   git submodule update --init --recursive
    python3 tools/prepare_sqlite3_amalgamation.py
    python3 tools/prepare_ezsnmp_source.py
 

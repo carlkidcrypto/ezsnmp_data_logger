@@ -59,6 +59,8 @@ jobs:
             meson.build
             meson_options.txt
             CMakeLists.txt
+            .gitmodules
+            third_party/ezsnmp
             tools/prepare_linux_netsnmp.sh
             tools/prepare_macos_netsnmp.sh
             tools/prepare_sqlite3_amalgamation.py
@@ -76,7 +78,7 @@ jobs:
       junit-files: ./build/meson-logs/testlog.junit.xml
       pre-build-cmd: |
         set -euo pipefail
-        git clone --depth 1 --branch v2026.11.24b0 https://github.com/carlkidcrypto/ezsnmp.git third_party/ezsnmp
+        git submodule update --init --depth 1 third_party/ezsnmp
         python3 tools/prepare_sqlite3_amalgamation.py
         if [ "$RUNNER_OS" = "Linux" ]; then
           sudo apt-get update
