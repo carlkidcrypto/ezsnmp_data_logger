@@ -4,16 +4,16 @@ Development Guide
 
 This guide covers building the self-contained C++17 engine, running GoogleTest and ``pytest`` suites, generating the 4 SWIG language bindings (Python, JavaScript/Node.js N-API, C#, Go), and formatting code for **EzSnmp Data Logger**.
 
-CalSemVer Alpha Standardization
-===============================
+CalSemVer Standardization
+=========================
 
-``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.DaN`, currently ``2026.11.24b0``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
+``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.D`, currently ``2026.11.29``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
 
-Always pass ``--pre`` when installing pre-release builds from PyPI:
+Install development dependencies from PyPI:
 
 .. code-block:: bash
 
-   python3 -m pip install --pre -r requirements.txt
+   python3 -m pip install -r requirements.txt
 
 Provisioning Self-Contained Native Sources
 ==========================================
@@ -42,7 +42,7 @@ Building & Testing Python Package, CLI & Cross-Platform GUI
 
 .. code-block:: bash
 
-   python3 -m pip install --pre -e .
+   python3 -m pip install -e .
    pytest -v
 
 Generating & Bundling the 4 SWIG Language Targets

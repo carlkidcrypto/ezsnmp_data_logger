@@ -49,11 +49,11 @@ CalSemVer Versioning Requirements
   year, non-zero-padded month ``1-12``, non-zero-padded day ``1-31``, with an
   optional ``.PATCH`` hotfix segment ``YYYY.M.D.P``) for stable releases,
   PEP-440 pre-release suffixes (``aN``, ``bN``, ``rcN``, e.g.,
-  ``2026.11.24b0a0``) for Python, C++17, Meson, and Doxygen artifacts, SemVer-2.0
+  ``2026.11.29a0``) for Python, C++17, Meson, and Doxygen artifacts, SemVer-2.0
   pre-release suffixes (``-alpha.N``, ``-beta.N``, ``-rc.N``, e.g.,
-  ``2026.11.24b0-alpha.0``) where target ecosystems (npm ``package.json``, .NET
+  ``2026.11.29-alpha.0``) where target ecosystems (npm ``package.json``, .NET
   ``.csproj``) mandate hyphenated pre-releases, and ``v``-prefixed tags (e.g.,
-  ``v2026.11.24b0``) for Git releases, Sphinx documentation
+  ``v2026.11.29``) for Git releases, Sphinx documentation
   archives, and Go modules.
 
 - **[VER-02]** ``ezsnmp_data_logger::is_valid_calsemver`` **Shall** validate
@@ -475,8 +475,22 @@ Testing, Documentation & CI/CD Requirements
   **Shall** dynamically discover all supported locales from
   ``ezsnmp_data_logger/gui/locale.json``, execute
   ``python_tests/test_gui_screenshots.py`` across every OS (``ubuntu-latest``,
-  ``macos-latest``, ``windows-latest``) and locale, upload per-OS/locale
-  screenshot artifacts (``gui-screenshots_<os>_<locale>``), and publish
-  captured PNGs to an orphan ``ci-screenshots`` branch with a collapsible
-  sticky pull request comment (``<!-- gui-screenshots-report -->``) on
-  same-repository pull requests.
+  ``macos-latest``, ``windows-latest``) and locale on every pull request and
+  published release, upload per-OS/locale screenshot artifacts
+  (``gui-screenshots_<os>_<locale>``), always publish captured PNGs to an
+  orphan ``ci-screenshots`` branch with a collapsible sticky pull request
+  comment (``<!-- gui-screenshots-report -->``) on same-repository pull
+  requests, and package per-OS/locale ZIP archives
+  (``ezsnmp_data_logger-gui-screenshots-<os>-<locale>.zip``) for upload as
+  GitHub Release assets when a release is published (``release: [published]``)
+  with Immutable Releases protection.
+
+- **[CICD-18]** Memory-leak verification **Shall** execute Valgrind
+  (``--tool=memcheck --leak-check=full --show-leak-kinds=definite,indirect,possible``)
+  on ``ubuntu-latest`` across both the Python SWIG test suite
+  (``.github/workflows/tests_python.yml`` with ``PYTHONMALLOC=malloc`` and
+  CPython's ``valgrind-python.supp``) and every native C++17 GoogleTest binary
+  (``.github/workflows/tests_cpp_native.yml``), upload full Valgrind report
+  artifacts, and publish collapsible sticky PR summary comments
+  (``<!-- ezsnmp-data-logger-python-valgrind -->`` and
+  ``<!-- ezsnmp-data-logger-cpp-valgrind -->``) and commit comments on pushes.

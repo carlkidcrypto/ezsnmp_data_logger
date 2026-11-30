@@ -47,12 +47,12 @@ Generating Wrappers
 Cross-Language Idiomatic Usage
 ==============================
 
-Python (CalSemVer Alpha)
-------------------------
+Python (CalSemVer)
+------------------
 
 .. code-block:: bash
 
-   pip install --pre "ezsnmp-data-logger>=2026.11.24b0"
+   pip install "ezsnmp-data-logger>=2026.11.29"
 
 .. code-block:: python
 
