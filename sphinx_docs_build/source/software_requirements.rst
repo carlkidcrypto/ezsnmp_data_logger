@@ -344,6 +344,15 @@ Testing, Documentation & CI/CD Requirements
   instantiation, repository JSON configs, and 4-language SWIG code generation
   (``python``, ``javascript``, ``csharp``, ``go``).
 
+- **[PYT-02]** ``python_tests/test_gui_screenshots.py`` **Shall** launch a
+  live ``StudioHttpServer`` backed by ``CliSubprocessBridge`` in stub SNMP
+  mode, walk through all 5 Web Studio tabs, a live ``--once`` telemetry cycle,
+  and dark/light theme toggles in Playwright headless Chromium for any locale
+  specified via ``EZSNMP_DL_SCREENSHOT_LOCALE``, assert zero uncaught
+  JavaScript ``pageerror`` exceptions, and validate captured PNG screenshots
+  under ``EZSNMP_DL_SCREENSHOT_DIR`` (skipping gracefully when Playwright or
+  Chromium is unavailable locally).
+
 - **[DOC-01]** Documentation in ``sphinx_docs_build/`` **Shall** use Sphinx +
   ``furo`` + ``sphinx.ext.autodoc`` + ``sphinx.ext.githubpages`` + Doxygen XML
   + ``breathe`` alongside ``sphinx_docs_build/landing/`` with
@@ -461,3 +470,13 @@ Testing, Documentation & CI/CD Requirements
 - **[CICD-16]** Frontend static assets **Shall** be monitored for bundle size
   regressions and module size drift on pull requests via Codecov JavaScript
   Bundle Analysis using ``@codecov/bundle-analyzer``.
+
+- **[CICD-17]** A standalone workflow (``.github/workflows/gui_screenshots.yml``)
+  **Shall** dynamically discover all supported locales from
+  ``ezsnmp_data_logger/gui/locale.json``, execute
+  ``python_tests/test_gui_screenshots.py`` across every OS (``ubuntu-latest``,
+  ``macos-latest``, ``windows-latest``) and locale, upload per-OS/locale
+  screenshot artifacts (``gui-screenshots_<os>_<locale>``), and publish
+  captured PNGs to an orphan ``ci-screenshots`` branch with a collapsible
+  sticky pull request comment (``<!-- gui-screenshots-report -->``) on
+  same-repository pull requests.
