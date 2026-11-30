@@ -117,8 +117,16 @@ jobs:
           net-snmp-sha256: "7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc"
           arch: x64
 
+      - name: Install Playwright Chromium for GUI screenshot capture
+        if: runner.os == 'Linux' && matrix.python-version == '3.13'
+        run: |
+          python -m pip install --upgrade playwright
+          python -m playwright install chromium --with-deps
+
       - name: Build self-contained extension & run pytest
         uses: carlkidcrypto/os-specific-runner@8bf8551e08c48d9b72f768392e692fad5bb169e7 # v2.5.0
+        env:
+          EZSNMP_DL_SCREENSHOT_DIR: gui_screenshots
         with:
           linux: |
             export PATH="/usr/local/bin:${PATH}"
@@ -172,6 +180,14 @@ jobs:
               python -m coverage report | Out-File -Encoding utf8 pytest-coverage_${{ matrix.os }}_${{ matrix.python-version }}.txt
             }
             if ($testExitCode -ne 0) { exit $testExitCode }
+
+      - name: Upload GUI Screenshots Artifact
+        if: always() && runner.os == 'Linux' && matrix.python-version == '3.13'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gui-screenshots-${{ matrix.os }}-${{ matrix.python-version }}
+          path: gui_screenshots/*.png
+          if-no-files-found: ignore
 
       - name: Upload Test Results Artifacts
         if: always()
