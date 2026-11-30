@@ -484,3 +484,13 @@ Testing, Documentation & CI/CD Requirements
   (``ezsnmp_data_logger-gui-screenshots-<os>-<locale>.zip``) for upload as
   GitHub Release assets when a release is published (``release: [published]``)
   with Immutable Releases protection.
+
+- **[CICD-18]** Memory-leak verification **Shall** execute Valgrind
+  (``--tool=memcheck --leak-check=full --show-leak-kinds=definite,indirect,possible``)
+  on ``ubuntu-latest`` across both the Python SWIG test suite
+  (``.github/workflows/tests_python.yml`` with ``PYTHONMALLOC=malloc`` and
+  CPython's ``valgrind-python.supp``) and every native C++17 GoogleTest binary
+  (``.github/workflows/tests_cpp_native.yml``), upload full Valgrind report
+  artifacts, and publish collapsible sticky PR summary comments
+  (``<!-- ezsnmp-data-logger-python-valgrind -->`` and
+  ``<!-- ezsnmp-data-logger-cpp-valgrind -->``) and commit comments on pushes.
