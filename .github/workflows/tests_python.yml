@@ -430,7 +430,7 @@ jobs:
               log_path = Path(f"valgrind-report_ubuntu-latest_{py_ver}/valgrind_ubuntu-latest_{py_ver}.out")
               try:
                   lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-                  tail = [line.strip() for line in lines[-6:] if line.strip()]
+                  tail = [line.strip() for line in lines[-12:] if line.strip()]
                   if not tail:
                       return "valgrind report empty"
                   return "<br>".join(f"`{line}`" for line in tail)

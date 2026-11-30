@@ -159,21 +159,31 @@ jobs:
           export PATH="/usr/local/bin:${PATH}"
           export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
           export LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH:-}"
+          export MIBS="ALL"
+          if command -v net-snmp-config >/dev/null 2>&1; then
+            MIBDIRS_VAL=$(net-snmp-config --default-mibdirs || true)
+            if [ -n "$MIBDIRS_VAL" ]; then
+              export MIBDIRS="$MIBDIRS_VAL"
+            fi
+          fi
           meson setup build-valgrind --buildtype=debugoptimized
           meson compile -C build-valgrind
           mkdir -p valgrind-cpp-reports
-          for test_bin in build-valgrind/cpp_tests/test_*; do
-            [ -x "$test_bin" ] && [ -f "$test_bin" ] || continue
-            name=$(basename "$test_bin")
-            echo "=== Running Valgrind on ${name} ==="
-            valgrind \
-              --tool=memcheck \
-              --leak-check=full \
-              --show-leak-kinds=definite,indirect,possible \
-              --log-file="valgrind-cpp-reports/${name}.out" \
-              --error-exitcode=0 \
-              "$test_bin"
-          done
+          (
+            cd build-valgrind
+            for test_bin in ./cpp_tests/test_*; do
+              [ -x "$test_bin" ] && [ -f "$test_bin" ] || continue
+              name=$(basename "$test_bin")
+              echo "=== Running Valgrind on ${name} ==="
+              valgrind \
+                --tool=memcheck \
+                --leak-check=full \
+                --show-leak-kinds=definite,indirect,possible \
+                --log-file="../valgrind-cpp-reports/${name}.out" \
+                --error-exitcode=0 \
+                "$test_bin"
+            done
+          )
 
       - name: Upload C++ Valgrind Reports
         if: always()
@@ -220,7 +230,7 @@ jobs:
           else:
               for log_path in logs:
                   raw = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
-                  tail = [ln.strip() for ln in raw[-6:] if ln.strip()]
+                  tail = [ln.strip() for ln in raw[-12:] if ln.strip()]
                   summary = "<br>".join(f"`{ln}`" for ln in tail) if tail else "valgrind report empty"
                   lines.append(f"| `{log_path.stem}` | {summary} | ubuntu-latest |")
           lines.extend(["", "</details>"])
