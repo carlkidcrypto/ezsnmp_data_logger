@@ -45,7 +45,7 @@ jobs:
 
       - name: Check for changes in desktop application files
         id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@d7199e90be24b7d4c69cf7b846a7134fe4f782e7
+        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@dd527027d62a8d89855427dab983e34eca4bfcb2
         with:
           files: |
             include/**
@@ -111,7 +111,7 @@ jobs:
 
       - name: Prepare Net-SNMP for Windows
         if: runner.os == 'Windows'
-        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@d7199e90be24b7d4c69cf7b846a7134fe4f782e7
+        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@dd527027d62a8d89855427dab983e34eca4bfcb2
         with:
           net-snmp-version: "5.10.pre2"
           net-snmp-sha256: "7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc"
