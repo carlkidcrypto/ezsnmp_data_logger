@@ -1,6 +1,31 @@
-Last Updated: 2026-11-26 02:12:33 UTC
+Last Updated: 2026-11-30 13:31:26 UTC
 
 # Changelog
+
+<a name="v2026.11.29"></a>
+## [v2026.11.29](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.11.24b0...v2026.11.29) (2026-11-30)
+
+### Changes
+
+#### Continuous Integration
+- ci(screenshots): gate PR runs on source code changes via check-source-changes ([#137](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/137))
+
+#### Documentation Updates
+- docs(readme): group distribution versions, downloads, and status badges ([#126](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/126))
+- docs: add versioned documentation for v2026.11.24b0 ([#121](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/121))
+
+#### Features
+- feat(tests): add Web Studio GUI screenshot capture tests and CI artifact upload ([#134](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/134))
+- feat(deps): track ezsnmp as git submodule under third_party/ezsnmp (v2026.11.28) ([#133](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/133))
+
+#### Maintenance
+- chore(release): prepare formal production release v2026.11.29 ([#135](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/135))
+- chore(ci): bump carlkidcrypto/shared-workflows to f1f9056d69ad ([#125](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/125))
+
+#### Updates & Improvements
+- [changelog] Update CHANGELOG.md ([#120](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/120))
+
+---
 
 <a name="v2026.11.24b0"></a>
 ## [v2026.11.24b0](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.11.22b0...v2026.11.24b0) (2026-11-25)
