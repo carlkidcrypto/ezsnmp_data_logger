@@ -301,7 +301,7 @@ jobs:
 
       - name: Post collapsible pytest coverage comment (PR) - Native
         if: github.event_name == 'pull_request'
-        uses: peter-evans/create-or-update-comment@db6c44fe5aad4bd01ab237120b70a9e4cb1e7078 # v5
+        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           comment-id: ${{ steps.find-native-comment.outputs.comment-id }}
@@ -378,7 +378,7 @@ jobs:
 
       - name: Post collapsible pytest coverage comment (PR) - Homebrew
         if: github.event_name == 'pull_request'
-        uses: peter-evans/create-or-update-comment@db6c44fe5aad4bd01ab237120b70a9e4cb1e7078 # v5
+        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           comment-id: ${{ steps.find-homebrew-comment.outputs.comment-id }}
@@ -448,7 +448,7 @@ jobs:
 
       - name: Render Valgrind Comment Template
         id: template
-        uses: chuhlomin/render-template@a7c644e341797d050d1cb24332d83791b9a46dae # v1.12
+        uses: chuhlomin/render-template@c7bbd9cfdcdfe6ad595c5185286862c6f22567b4 # v1.13
         with:
           template: .github/comment-valgrind-template.md
           vars: |
@@ -465,7 +465,7 @@ jobs:
           body-includes: '<!-- ezsnmp-data-logger-python-valgrind -->'
 
       - name: Create A Comment For PR (Valgrind - Python)
-        uses: peter-evans/create-or-update-comment@db6c44fe5aad4bd01ab237120b70a9e4cb1e7078 # v5
+        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
         if: github.event_name == 'pull_request'
         with:
           issue-number: ${{ github.event.pull_request.number }}
