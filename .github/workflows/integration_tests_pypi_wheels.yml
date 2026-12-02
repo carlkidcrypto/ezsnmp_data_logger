@@ -1,0 +1,32 @@
+---
+name: PyPI Wheel Integration
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+on:
+  workflow_run:
+    workflows: ["PyPI Distributions"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Optional exact ezsnmp-data-logger version to install from PyPI (defaults to latest)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pypi-wheels:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_wheel_integration.yml@96b46d867dbe7acd65dcc7c0605b430988cbc515
+    with:
+      package-name: 'ezsnmp-data-logger'
+      target: 'pypi'
+      verify-script: '.github/scripts/verify_wheel_install.py'
+      version: ${{ inputs.version }}
