@@ -585,3 +585,24 @@ TEST(DatatypesTest, BatchRoundTripAndNumericTypeTags) {
    EXPECT_EQ(Sample::from_json("{\"oid\":\"1.1\",\"type_tag\":3,\"str_val\":\"a\"}").type_tag,
              TypeTag::Str);
 }
+
+TEST(DatatypesTest, StringTypeTagsAndConvertedValueIngestion) {
+   EXPECT_EQ(Sample::from_json("{\"type_tag\":\"i64\"}").type_tag, TypeTag::Int64);
+   EXPECT_EQ(Sample::from_json("{\"type_tag\":\"float\"}").type_tag, TypeTag::Float64);
+   EXPECT_EQ(Sample::from_json("{\"type_tag\":\"string\"}").type_tag, TypeTag::Str);
+   EXPECT_EQ(Sample::from_json("{\"type_tag\":\"null\"}").type_tag, TypeTag::Null);
+   EXPECT_THROW(Sample::from_json("{\"type_tag\":\"bogus\"}"), std::exception);
+   EXPECT_THROW(Sample::from_json("{\"type_tag\":9}"), std::exception);
+   EXPECT_THROW(Sample::from_json("[\"a\", \"b\"]"), std::exception);
+   EXPECT_THROW(Sample::from_json("42"), std::exception);
+
+   Sample b = Sample::from_json("{\"oid\":\"1.1\",\"converted_value\":true}");
+   EXPECT_EQ(b.type_tag, TypeTag::Int64);
+   EXPECT_EQ(b.i64, 1);
+   Sample d = Sample::from_json("{\"oid\":\"1.1\",\"converted_value\":2.5}");
+   EXPECT_EQ(d.type_tag, TypeTag::Float64);
+   EXPECT_DOUBLE_EQ(d.f64, 2.5);
+   Sample s = Sample::from_json("{\"oid\":\"1.1\",\"converted_value\":\"hi\"}");
+   EXPECT_EQ(s.type_tag, TypeTag::Str);
+   EXPECT_EQ(s.str_val, "hi");
+}
