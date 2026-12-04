@@ -247,7 +247,7 @@ jobs:
           body-includes: '<!-- ezsnmp-data-logger-cpp-valgrind -->'
 
       - name: Create A Comment For PR (Valgrind - C++ Native)
-        uses: peter-evans/create-or-update-comment@db6c44fe5aad4bd01ab237120b70a9e4cb1e7078 # v5
+        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
         if: github.event_name == 'pull_request'
         with:
           issue-number: ${{ github.event.pull_request.number }}
