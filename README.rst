@@ -6,7 +6,7 @@ EzSnmp Data Logger
 
 |Codecov| |Quality Gate Status| |Security Rating| |Maintainability Rating|
 
-|PyPI Version| |PyPI Downloads| |PyPI Distributions| |TestPyPI Version| |TestPyPI Distributions|
+|PyPI Version| |PyPI Downloads| |PyPI Distributions| |PyPI Wheel Integration| |TestPyPI Version| |TestPyPI Distributions| |TestPyPI Wheel Integration|
 
 |npm Version| |npm Downloads| |npm Distributions|
 
@@ -55,8 +55,12 @@ EzSnmp Data Logger
     :target: https://www.nuget.org/packages/EzSnmpDataLogger
 .. |PyPI Distributions| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/build_and_publish_to_pypi.yml?style=flat-square&label=PyPI+Distributions
     :target: https://github.com/carlkidcrypto/ezsnmp_data_logger/actions/workflows/build_and_publish_to_pypi.yml
+.. |PyPI Wheel Integration| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/integration_tests_pypi_wheels.yml?style=flat-square&label=PyPI+Wheel+Integration
+    :target: https://github.com/carlkidcrypto/ezsnmp_data_logger/actions/workflows/integration_tests_pypi_wheels.yml
 .. |TestPyPI Distributions| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/build_and_publish_to_test_pypi.yml?style=flat-square&label=TestPyPI+Distributions
     :target: https://github.com/carlkidcrypto/ezsnmp_data_logger/actions/workflows/build_and_publish_to_test_pypi.yml
+.. |TestPyPI Wheel Integration| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/integration_tests_test_pypi_wheels.yml?style=flat-square&label=TestPyPI+Wheel+Integration
+    :target: https://github.com/carlkidcrypto/ezsnmp_data_logger/actions/workflows/integration_tests_test_pypi_wheels.yml
 .. |npm Distributions| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/build_and_publish_to_npm.yml?style=flat-square&label=npm+Distributions
     :target: https://github.com/carlkidcrypto/ezsnmp_data_logger/actions/workflows/build_and_publish_to_npm.yml
 .. |NuGet Distributions| image:: https://img.shields.io/github/actions/workflow/status/carlkidcrypto/ezsnmp_data_logger/build_and_publish_to_nuget.yml?style=flat-square&label=NuGet+Distributions
