@@ -74,7 +74,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - name: Checkout ezsnmp_data_logger (with ezsnmp submodule)
         uses: actions/checkout@v7
@@ -260,10 +260,16 @@ jobs:
           hide-comment: true
           report-only-changed-files: false
           multiple-files: |
+            ubuntu-latest - Native - 3.11, pytest-results_ubuntu-latest_3.11/test-outputs_ubuntu-latest_3.11.txt, pytest-results_ubuntu-latest_3.11/test-results_ubuntu-latest_3.11.xml
             ubuntu-latest - Native - 3.12, pytest-results_ubuntu-latest_3.12/test-outputs_ubuntu-latest_3.12.txt, pytest-results_ubuntu-latest_3.12/test-results_ubuntu-latest_3.12.xml
             ubuntu-latest - Native - 3.13, pytest-results_ubuntu-latest_3.13/test-outputs_ubuntu-latest_3.13.txt, pytest-results_ubuntu-latest_3.13/test-results_ubuntu-latest_3.13.xml
+            ubuntu-latest - Native - 3.14, pytest-results_ubuntu-latest_3.14/test-outputs_ubuntu-latest_3.14.txt, pytest-results_ubuntu-latest_3.14/test-results_ubuntu-latest_3.14.xml
+            ubuntu-latest - Native - 3.15, pytest-results_ubuntu-latest_3.15/test-outputs_ubuntu-latest_3.15.txt, pytest-results_ubuntu-latest_3.15/test-results_ubuntu-latest_3.15.xml
+            windows-latest - Native - 3.11, pytest-results_windows-latest_3.11/test-outputs_windows-latest_3.11.txt, pytest-results_windows-latest_3.11/test-results_windows-latest_3.11.xml
             windows-latest - Native - 3.12, pytest-results_windows-latest_3.12/test-outputs_windows-latest_3.12.txt, pytest-results_windows-latest_3.12/test-results_windows-latest_3.12.xml
             windows-latest - Native - 3.13, pytest-results_windows-latest_3.13/test-outputs_windows-latest_3.13.txt, pytest-results_windows-latest_3.13/test-results_windows-latest_3.13.xml
+            windows-latest - Native - 3.14, pytest-results_windows-latest_3.14/test-outputs_windows-latest_3.14.txt, pytest-results_windows-latest_3.14/test-results_windows-latest_3.14.xml
+            windows-latest - Native - 3.15, pytest-results_windows-latest_3.15/test-outputs_windows-latest_3.15.txt, pytest-results_windows-latest_3.15/test-results_windows-latest_3.15.xml
 
       - name: Strip leading newlines from Native summaryReport
         id: clean-native-report
@@ -339,8 +345,11 @@ jobs:
           hide-comment: true
           report-only-changed-files: false
           multiple-files: |
+            macos-latest - Homebrew - 3.11, pytest-results_macos-latest_3.11/test-outputs_macos-latest_3.11.txt, pytest-results_macos-latest_3.11/test-results_macos-latest_3.11.xml
             macos-latest - Homebrew - 3.12, pytest-results_macos-latest_3.12/test-outputs_macos-latest_3.12.txt, pytest-results_macos-latest_3.12/test-results_macos-latest_3.12.xml
             macos-latest - Homebrew - 3.13, pytest-results_macos-latest_3.13/test-outputs_macos-latest_3.13.txt, pytest-results_macos-latest_3.13/test-results_macos-latest_3.13.xml
+            macos-latest - Homebrew - 3.14, pytest-results_macos-latest_3.14/test-outputs_macos-latest_3.14.txt, pytest-results_macos-latest_3.14/test-results_macos-latest_3.14.xml
+            macos-latest - Homebrew - 3.15, pytest-results_macos-latest_3.15/test-outputs_macos-latest_3.15.txt, pytest-results_macos-latest_3.15/test-results_macos-latest_3.15.xml
 
       - name: Strip leading newlines from Homebrew summaryReport
         id: clean-homebrew-report
@@ -438,7 +447,7 @@ jobs:
                   return f"valgrind report unavailable: {exc}"
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              for ver in ("3.12", "3.13"):
+              for ver in ("3.11", "3.12", "3.13", "3.14", "3.15"):
                   key = f"VALGRIND_STRIPPED_UBUNTU_LATEST_{ver.replace('.', '_')}"
                   out.write(f"{key}={summarize(ver)}\n")
           EOF
@@ -452,8 +461,11 @@ jobs:
         with:
           template: .github/comment-valgrind-template.md
           vars: |
+            py3_11: "${{ steps.valgrind_stripped_vars.outputs.VALGRIND_STRIPPED_UBUNTU_LATEST_3_11 }}"
             py3_12: "${{ steps.valgrind_stripped_vars.outputs.VALGRIND_STRIPPED_UBUNTU_LATEST_3_12 }}"
             py3_13: "${{ steps.valgrind_stripped_vars.outputs.VALGRIND_STRIPPED_UBUNTU_LATEST_3_13 }}"
+            py3_14: "${{ steps.valgrind_stripped_vars.outputs.VALGRIND_STRIPPED_UBUNTU_LATEST_3_14 }}"
+            py3_15: "${{ steps.valgrind_stripped_vars.outputs.VALGRIND_STRIPPED_UBUNTU_LATEST_3_15 }}"
 
       - name: Find existing PR comment (Valgrind - Python)
         id: find-valgrind-comment

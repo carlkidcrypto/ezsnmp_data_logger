@@ -31,6 +31,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: System :: Monitoring",
     "Topic :: System :: Networking :: Monitoring",
 ]
@@ -97,7 +98,7 @@ repair-wheel-command = [
 
 [tool.black]
 line-length = 100
-target-version = ["py311", "py312", "py313"]
+target-version = ["py311", "py312", "py313", "py314", "py315"]
 extend-exclude = '''
 (
     ^/ezsnmp_data_logger/ezsnmp_data_logger\.py$
