@@ -329,3 +329,54 @@ def test_winget_distribution_workflow_configuration() -> None:
     assert "WINGET_CREATE_PAT" in content
     assert "WINGET_TOKEN" in content
     assert "WINGET_ACC_TOKEN" in content
+
+
+def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
+    """Verify MSIX 4-part numeric version formatting and AppxManifest.xml structure."""
+    import xml.etree.ElementTree as ET
+    from tools.package_desktop_app import build_msix_package, format_msix_version
+
+    assert format_msix_version("2026.11.29") == "2026.11.29.0"
+    assert format_msix_version("2026.11.29.1") == "2026.11.29.0"
+    assert format_msix_version("2026.12.7a0") == "2026.12.7.0"
+    assert format_msix_version("2026.11") == "2026.11.0.0"
+
+    manifest_path = REPO_ROOT / "tools" / "AppxManifest.xml"
+    assert manifest_path.is_file(), "Missing tools/AppxManifest.xml"
+    rendered = manifest_path.read_text(encoding="utf-8").format(
+        identity_name="carlkidcrypto.EzSnmpDataLogger",
+        publisher="CN=carlkidcrypto",
+        publisher_display_name="carlkidcrypto",
+        version="2026.11.29.0",
+        arch="x64",
+    )
+    root = ET.fromstring(rendered)
+    assert root.tag.endswith("Package")
+    assert "runFullTrust" in rendered
+    assert "internetClient" in rendered
+    assert "privateNetworkClientServer" in rendered
+    assert 'Alias="ezsnmp-data-logger.exe"' in rendered
+
+    exe_src = tmp_path / "EzSnmpDataLogger.exe"
+    exe_src.write_bytes(b"MZ-fake")
+
+    def _fake_makeappx(cmd: list[str], check: bool = True) -> None:
+        out_path = Path(cmd[cmd.index("/p") + 1])
+        out_path.write_bytes(b"PK-fake-msix")
+
+    with (
+        patch("tools.package_desktop_app.find_makeappx", return_value="makeappx.exe"),
+        patch("tools.package_desktop_app.subprocess.run", side_effect=_fake_makeappx),
+    ):
+        msix_path = build_msix_package(tmp_path, exe_src, "2026.11.29", "x64")
+        assert msix_path is not None
+        assert msix_path.name == "EzSnmpDataLogger-Windows-x64.msix"
+        assert msix_path.is_file()
+
+    wf_text = (
+        REPO_ROOT / ".github" / "workflows" / "build_and_publish_desktop_apps.yml"
+    ).read_text(encoding="utf-8")
+    assert "dist/*.msix" in wf_text
+    assert "all-desktop-dist/*.msix" in wf_text
+    assert "MSIX_IDENTITY_NAME" in wf_text
+    assert "MSIX_PUBLISHER" in wf_text

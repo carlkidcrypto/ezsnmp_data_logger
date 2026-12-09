@@ -119,6 +119,10 @@ jobs:
 
       - name: Build C++ extension and package standalone desktop app
         uses: carlkidcrypto/os-specific-runner@3a371b8dc557cb76fed81a03f12b58512a4d4455 # v2026.11.30-beta.0
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
         with:
           linux: |
             export PATH="/usr/local/bin:${PATH}"
@@ -229,6 +233,7 @@ jobs:
           name: desktop-dist-${{ matrix.os }}
           path: |
             dist/*.exe
+            dist/*.msix
             dist/*.dmg
             dist/*.zip
             dist/*.deb
@@ -284,6 +289,7 @@ jobs:
           shopt -s nullglob
           ASSETS=(
             all-desktop-dist/*.exe
+            all-desktop-dist/*.msix
             all-desktop-dist/*.dmg
             all-desktop-dist/*.deb
             all-desktop-dist/*.rpm
