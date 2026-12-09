@@ -300,6 +300,38 @@ Documentation & Contributing
 * **Software Requirements:** ``sphinx_docs_build/source/software_requirements.rst``
 * **AI Contribution Guide:** Please read `HOWTOAI.rst <HOWTOAI.rst>`_ before contributing with AI coding assistants.
 
+Windows 11 Installation & Release Verification
+----------------------------------------------
+
+Windows 11 **Smart App Control** or **SmartScreen** may block unsigned ``.exe`` installers downloaded from GitHub Releases. If you encounter ``An Application Control policy has blocked this file``, install the prebuilt Windows wheel directly via Python (no compilers or external Net-SNMP/OpenSSL libraries required):
+
+.. code-block:: powershell
+
+   py -3.13 -m venv "$env:USERPROFILE\.ezsnmp-data-logger-venv"
+   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m pip install --upgrade pip
+   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m pip install ezsnmp-data-logger
+
+   # Launch the Desktop GUI (Tkinter) or Web Studio
+   New-Item -ItemType Directory -Force -Path "$env:APPDATA\EzSnmpDataLogger" | Out-Null
+   Set-Location "$env:APPDATA\EzSnmpDataLogger"
+   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\ezsnmp-data-logger-gui.exe" --frontend tk
+
+Verifying Downloaded Release Artifacts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every GitHub Release publishes ``SHA256SUMS.txt``, GitHub SLSA Build Provenance Attestations, and (when configured) a detached GPG signature ``SHA256SUMS.txt.asc``:
+
+.. code-block:: powershell
+
+   # 1. Verify SHA-256 checksum on Windows PowerShell
+   Get-FileHash .\EzSnmpDataLogger-Windows-x64-Setup.exe -Algorithm SHA256
+
+   # 2. Verify GitHub Build Provenance Attestation (requires GitHub CLI `gh`)
+   gh attestation verify .\EzSnmpDataLogger-Windows-x64-Setup.exe --owner carlkidcrypto
+
+   # 3. Verify GPG signature (when SHA256SUMS.txt.asc is present)
+   gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+
 License
 -------
 
