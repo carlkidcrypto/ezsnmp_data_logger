@@ -338,7 +338,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
     from tools.package_desktop_app import build_msix_package, format_msix_version
 
     assert format_msix_version("2026.12.10b0") == "2026.12.10.0"
-    assert format_msix_version("2026.12.10b0.1") == "2026.12.10b0.0"
+    assert format_msix_version("2026.12.10.1") == "2026.12.10.0"
     assert format_msix_version("2026.12.7a0") == "2026.12.7.0"
     assert format_msix_version("2026.11") == "2026.11.0.0"
 
