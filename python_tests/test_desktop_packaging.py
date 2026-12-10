@@ -58,7 +58,7 @@ def test_desktop_entry_dispatch_cli_subcommands(capfd: pytest.CaptureFixture[str
     captured_ver = capfd.readouterr()
     assert ret_version == 0
     assert "ezsnmp-data-logger" in captured_ver.out
-    assert "2026.11" in captured_ver.out
+    assert "2026.12" in captured_ver.out
 
     # Test explicit 'cli version'
     ret_cli_ver = entry_desktop_main(["cli", "version"])
@@ -337,7 +337,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
     import xml.etree.ElementTree as ET
     from tools.package_desktop_app import build_msix_package, format_msix_version
 
-    assert format_msix_version("2026.12.10b0") == "2026.12.10b0.0"
+    assert format_msix_version("2026.12.10b0") == "2026.12.10.0"
     assert format_msix_version("2026.12.10b0.1") == "2026.12.10b0.0"
     assert format_msix_version("2026.12.7a0") == "2026.12.7.0"
     assert format_msix_version("2026.11") == "2026.11.0.0"
