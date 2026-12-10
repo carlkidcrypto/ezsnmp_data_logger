@@ -255,6 +255,7 @@ def test_package_windows_artifacts_parameterizes_inno_arch(tmp_path: Path) -> No
 
     with (
         patch("tools.package_desktop_app.find_iscc_compiler", return_value="C:\\ISCC.exe"),
+        patch("tools.package_desktop_app.find_makeappx", return_value=None),
         patch("tools.package_desktop_app.subprocess.run", side_effect=fake_run),
     ):
         artifacts = package_windows_artifacts(
