@@ -63,7 +63,7 @@ jobs:
 
       - name: Prepare Net-SNMP for Windows
         if: ${{ runner.os == 'Windows' }}
-        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@ccb67b7545acba86b6c7ac86d79bac3cd507b384
+        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@1ab790be0b61cd80594f1f9a4c8210536c42ba09
         with:
           net-snmp-version: '5.10.pre2'
           net-snmp-sha256: '7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc'
