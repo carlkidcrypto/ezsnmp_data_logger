@@ -58,7 +58,7 @@ def test_desktop_entry_dispatch_cli_subcommands(capfd: pytest.CaptureFixture[str
     captured_ver = capfd.readouterr()
     assert ret_version == 0
     assert "ezsnmp-data-logger" in captured_ver.out
-    assert "2026.11" in captured_ver.out
+    assert "2026.12" in captured_ver.out
 
     # Test explicit 'cli version'
     ret_cli_ver = entry_desktop_main(["cli", "version"])
@@ -125,7 +125,7 @@ def test_package_linux_artifacts_deb_and_tarball(tmp_path: Path) -> None:
 
     artifacts = package_linux_artifacts(
         dist_dir=tmp_path,
-        version="2026.11.29",
+        version="2026.12.10b0",
         arch="x64",
         skip_deb=False,
         skip_rpm=True,
@@ -135,7 +135,7 @@ def test_package_linux_artifacts_deb_and_tarball(tmp_path: Path) -> None:
     assert "EzSnmpDataLogger-Linux-x64" in names
     assert "EzSnmpDataLogger-Linux-x64.tar.gz" in names
     assert "EzSnmpDataLogger-Linux-x64.deb" in names
-    assert "ezsnmp-data-logger_2026.11.29_amd64.deb" in names
+    assert "ezsnmp-data-logger_2026.12.10b0_amd64.deb" in names
 
     # Verify tarball contents
     tar_path = tmp_path / "EzSnmpDataLogger-Linux-x64.tar.gz"
@@ -337,8 +337,8 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
     import xml.etree.ElementTree as ET
     from tools.package_desktop_app import build_msix_package, format_msix_version
 
-    assert format_msix_version("2026.11.29") == "2026.11.29.0"
-    assert format_msix_version("2026.11.29.1") == "2026.11.29.0"
+    assert format_msix_version("2026.12.10b0") == "2026.12.10.0"
+    assert format_msix_version("2026.12.10.1") == "2026.12.10.0"
     assert format_msix_version("2026.12.7a0") == "2026.12.7.0"
     assert format_msix_version("2026.11") == "2026.11.0.0"
 
@@ -348,7 +348,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
         identity_name="carlkidcrypto.EzSnmpDataLogger",
         publisher="CN=carlkidcrypto",
         publisher_display_name="carlkidcrypto",
-        version="2026.11.29.0",
+        version="2026.12.10b0.0",
         arch="x64",
     )
     root = ET.fromstring(rendered)
@@ -369,7 +369,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
         patch("tools.package_desktop_app.find_makeappx", return_value="makeappx.exe"),
         patch("tools.package_desktop_app.subprocess.run", side_effect=_fake_makeappx),
     ):
-        msix_path = build_msix_package(tmp_path, exe_src, "2026.11.29", "x64")
+        msix_path = build_msix_package(tmp_path, exe_src, "2026.12.10b0", "x64")
         assert msix_path is not None
         assert msix_path.name == "EzSnmpDataLogger-Windows-x64.msix"
         assert msix_path.is_file()

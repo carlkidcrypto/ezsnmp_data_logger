@@ -76,9 +76,9 @@ def _install_macos_app_bundle(target_dir: Path | None = None) -> Path:
     <key>CFBundleIdentifier</key>
     <string>com.carlkidcrypto.ezsnmp-data-logger-studio</string>
     <key>CFBundleVersion</key>
-    <string>2026.11.29</string>
+    <string>2026.12.10b0</string>
     <key>CFBundleShortVersionString</key>
-    <string>2026.11.29</string>
+    <string>2026.12.10b0</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>

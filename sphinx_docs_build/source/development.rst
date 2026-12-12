@@ -7,7 +7,7 @@ This guide covers building the self-contained C++17 engine, running GoogleTest a
 CalSemVer Standardization
 =========================
 
-``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.D`, currently ``2026.11.29``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
+``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.D`, currently ``2026.12.10b0``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
 
 Install development dependencies from PyPI:
 
