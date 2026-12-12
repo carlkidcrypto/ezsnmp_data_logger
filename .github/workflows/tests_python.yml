@@ -47,7 +47,7 @@ jobs:
 
       - name: Check for changes in Python source and test code
         id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@1ab790be0b61cd80594f1f9a4c8210536c42ba09
+        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@f63a49428469a5caa7f5bdeb4b178fe6bb98ab0f
         with:
           files: |
             codecov.yml
@@ -112,7 +112,7 @@ jobs:
 
       - name: Prepare Net-SNMP for Windows
         if: runner.os == 'Windows'
-        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@1ab790be0b61cd80594f1f9a4c8210536c42ba09
+        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@f63a49428469a5caa7f5bdeb4b178fe6bb98ab0f
         with:
           net-snmp-version: "5.10.pre2"
           net-snmp-sha256: "7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc"
@@ -207,7 +207,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@1ab790be0b61cd80594f1f9a4c8210536c42ba09
+        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@f63a49428469a5caa7f5bdeb4b178fe6bb98ab0f
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml
@@ -216,7 +216,7 @@ jobs:
 
       - name: Upload test results to Codecov
         if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@1ab790be0b61cd80594f1f9a4c8210536c42ba09
+        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@f63a49428469a5caa7f5bdeb4b178fe6bb98ab0f
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml
