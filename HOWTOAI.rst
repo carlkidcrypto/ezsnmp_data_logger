@@ -6,6 +6,10 @@ How to Use AI with ezsnmp_data_logger
 
 ``ezsnmp_data_logger`` combines a portable **C++17** telemetry engine, `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s Net-SNMP ``SessionBase`` layer (``third_party/ezsnmp`` submodule at ``v2026.11.28``), **self-contained SWIG 4.x packages** across **Python, JavaScript (Node.js N-API), C#, and Go**, **100% JSON configuration**, a structured **CLI**, and **cross-platform GUIs** for **Linux, macOS, and Windows**. Contributors using GitHub Copilot, Cursor, Claude, Antigravity, or other AI tools must uphold the architectural and quality standards below.
 
+.. note::
+
+   Shared ecosystem agents, skills, and reusable workflows are maintained centrally; see `.github/README.md <.github/README.md>`_ for details and `.github/copilot-instructions.md <.github/copilot-instructions.md>`_ for Copilot instructions.
+
 ----
 
 Core Architectural Invariants
