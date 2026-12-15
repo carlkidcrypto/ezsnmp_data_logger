@@ -1,0 +1,29 @@
+{
+  "version_source": "pyproject.toml",
+  "excludes": [
+    ".github/workflows/**",
+    "tools/prepare_linux_netsnmp.sh",
+    "tools/prepare_macos_netsnmp.sh"
+  ],
+  "verify_commands": [
+    [
+      "black",
+      "--check",
+      "setup.py",
+      "ezsnmp_data_logger",
+      "tools",
+      "python_tests"
+    ],
+    [
+      "sphinx-build",
+      "-b",
+      "html",
+      "sphinx_docs_build/source",
+      "sphinx_docs_build/build/html"
+    ],
+    [
+      "pytest",
+      "python_tests/"
+    ]
+  ]
+}
