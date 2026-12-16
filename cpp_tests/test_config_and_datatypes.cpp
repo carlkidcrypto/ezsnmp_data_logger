@@ -156,7 +156,7 @@ TEST(DatatypesTest, StructsSerializeToJson) {
 
    DutProbeResult probe;
    probe.dut_name = "dut-a";
-   probe.dut_ip = "10.0.0.1";
+   probe.dut_ip = "192.0.2.1";
    probe.reachable = true;
    probe.latency_ms = 1.5;
    probe.error = "none";
@@ -560,7 +560,7 @@ TEST(DatatypesTest, BatchRoundTripAndNumericTypeTags) {
    Batch b;
    b.ts_unix_ns = 123456789LL;
    b.dut_name = "dut1";
-   b.dut_ip = "10.0.0.1";
+   b.dut_ip = "192.0.2.1";
    b.samples.push_back(Sample::make_int("i", "1.1", 7));
    b.samples.push_back(Sample::make_float("f", "1.2", 2.5));
    b.samples.push_back(Sample::make_string("s", "1.3", "txt"));
@@ -568,7 +568,7 @@ TEST(DatatypesTest, BatchRoundTripAndNumericTypeTags) {
    Batch parsed = Batch::from_json(b.to_json(-1));
    EXPECT_EQ(parsed.ts_unix_ns, 123456789LL);
    EXPECT_EQ(parsed.dut_name, "dut1");
-   EXPECT_EQ(parsed.dut_ip, "10.0.0.1");
+   EXPECT_EQ(parsed.dut_ip, "192.0.2.1");
    ASSERT_EQ(parsed.samples.size(), 3U);
    EXPECT_EQ(parsed.samples[0].type_tag, TypeTag::Int64);
    EXPECT_EQ(parsed.samples[0].i64, 7);
