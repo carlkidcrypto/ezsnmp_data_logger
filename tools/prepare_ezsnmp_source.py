@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EZSNMP_REPO_URL = "https://github.com/carlkidcrypto/ezsnmp.git"
-EZSNMP_CALSEMVER_TAG = "v2026.11.28"
+EZSNMP_CALSEMVER_TAG = "v2026.12.16b0"
 
 
 def _try_init_submodule(git_bin: str, dest: Path) -> bool:
