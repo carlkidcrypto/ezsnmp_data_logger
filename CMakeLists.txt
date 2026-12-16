@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ezsnmp_data_logger VERSION 2026.12.10 LANGUAGES C CXX)
+project(ezsnmp_data_logger VERSION 2026.12.16 LANGUAGES C CXX)
 
 set(EZSNMP_DL_VERSION_STRING "2026.12.16b0")
 set(CMAKE_CXX_STANDARD 17)
