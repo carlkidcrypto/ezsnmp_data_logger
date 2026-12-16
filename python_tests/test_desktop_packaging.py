@@ -313,13 +313,13 @@ def test_winget_distribution_workflow_configuration() -> None:
     assert "types: [published]" in content
     assert "pull_request:" in content
     assert "workflow_dispatch:" in content
-    assert "generate_winget_manifest.py" in content
     if "reusable_winget_publish.yml" in content:
         assert (
             "carlkidcrypto/shared-workflows/.github/workflows/reusable_winget_publish.yml"
             in content
         )
     else:
+        assert "generate_winget_manifest.py" in content
         assert "publish-winget:" in content
         assert "windows-latest" in content
         assert "actions/upload-artifact@v7" in content
