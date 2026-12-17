@@ -1,6 +1,60 @@
-Last Updated: 2026-11-30 13:31:26 UTC
+Last Updated: 2026-12-17 06:25:51 UTC
 
 # Changelog
+
+<a name="v2026.12.16b0"></a>
+## [v2026.12.16b0](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.11.29...v2026.12.16b0) (2026-12-16)
+
+### Changes
+
+#### Apply
+- Apply filtered changes ([#147](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/147))
+
+#### Bug Fixes
+- fix(sonar): resolve all 5 open SonarQube vulnerabilities and code smells ([#206](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/206))
+- fix(macos): pass openssl[@3](https://github.com/3) PKG_CONFIG_PATH to net-snmp configure ([#199](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/199))
+- fix(macos): pin OPENSSL_ROOT_DIR to openssl[@3](https://github.com/3) to avoid OpenSSL 3/4 mismatch ([#198](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/198))
+
+#### Build System
+- build(deps): bump actions/attest-build-provenance ([#197](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/197))
+- build(deps): bump github/gh-aw-actions/setup-cli ([#163](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/163))
+- build(deps): bump the github-actions group with 3 updates ([#149](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/149))
+
+#### Continuous Integration
+- ci(dry): bump shared-workflows to 8547acd and enable validate-repo-configs ([#190](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/190))
+- ci(dry): wire shared-workflows update-versioned-docs action in sphinx_build.yml ([#187](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/187))
+- ci(integration): add post-publish vanilla OS wheel integration tests and README badges ([#150](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/150))
+
+#### Documentation Updates
+- docs(windows): add Windows 11 install guide, SHA256SUMS, provenance attestations, and GPG signing ([#164](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/164))
+- docs: add versioned documentation for v2026.11.29 ([#139](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/139))
+
+#### Features
+- feat(windows): add Windows Store MSIX packaging alongside existing desktop artifacts ([#165](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/165))
+
+#### Maintenance
+- chore(release): bump ezsnmp_data_logger to v2026.12.16b0 and ezsnmp to v2026.12.16b0 ([#203](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/203))
+- chore(ci): bump shared-workflows SHA and remove duplicate scripts ([#201](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/201))
+- chore(sonar): include tests and release_tools in SonarCloud analysis ([#194](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/194))
+- chore(release): migrate release_tools/release.sh to shared-workflows shim ([#193](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/193))
+- chore(ci): migrate NuGet workflow to shared-workflows reusable_nuget_publish ([#192](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/192))
+- chore(dry): wave 3 — bump shared-workflows to a4fd4c8 and prune duplicated scripts ([#191](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/191))
+- chore(dry): prune drifted local agents and shared-workflows-covered skills ([#186](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/186))
+- chore(ci): bump carlkidcrypto/shared-workflows to ecdb36b050d7 ([#182](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/182))
+- chore(ci): bump carlkidcrypto/os-specific-runner to v2026.12.10-beta.0 (8ff6636) ([#178](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/178))
+- chore(ci): bump carlkidcrypto/shared-workflows to f63a49428469 ([#175](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/175))
+- chore(release): bump version to 2026.12.10b0 ([#174](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/174))
+- chore(ci): bump shared-workflows SHA to 1ab790b ([#168](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/168))
+- chore(python): sync supported Python versions to 3.11-3.15 ([#155](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/155))
+- chore(aw): run gh aw upgrade and recompile lock files ([#145](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/145))
+- chore(ci): bump carlkidcrypto/shared-workflows pin to ccb67b7 ([#143](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/143))
+- chore(ci): bump carlkidcrypto/os-specific-runner to v2026.11.30-beta.0 ([#142](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/142))
+- chore(ci): bump carlkidcrypto/shared-workflows pin to dd52702 ([#141](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/141))
+
+#### Updates & Improvements
+- [changelog] Update CHANGELOG.md ([#138](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/138))
+
+---
 
 <a name="v2026.11.29"></a>
 ## [v2026.11.29](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.11.24b0...v2026.11.29) (2026-11-30)
