@@ -36,10 +36,10 @@ tools:
   edit:
   bash: true
 imports:
-  - carlkidcrypto/shared-workflows/shared/copilot-defaults.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-  - carlkidcrypto/shared-workflows/shared/codecov-coverage.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-  - carlkidcrypto/shared-workflows/shared/supplemental-labels.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
+  - carlkidcrypto/shared-workflows/shared/copilot-defaults.md@e3c8f17974d590acbc50a16212b2837510ea45ef
+  - carlkidcrypto/shared-workflows/shared/codecov-coverage.md@e3c8f17974d590acbc50a16212b2837510ea45ef
+  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@e3c8f17974d590acbc50a16212b2837510ea45ef
+  - carlkidcrypto/shared-workflows/shared/supplemental-labels.md@e3c8f17974d590acbc50a16212b2837510ea45ef
 ---
 
 # C++ Coverage Checks And Suggested Fixes
