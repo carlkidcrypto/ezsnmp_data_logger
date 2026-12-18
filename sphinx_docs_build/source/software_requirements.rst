@@ -318,7 +318,7 @@ Cross-Platform GUI Requirements
   installable on macOS (``.app`` bundle with Retina ``app_icon.icns``), Linux
   (``.desktop`` entry with ``app_icon.png``), and Windows via
   ``ezsnmp-data-logger-gui --install-launcher`` and
-  ``tools/install_desktop_launcher.py``.
+  ``carlkidcrypto/shared-workflows`` (``scripts/install_desktop_launcher.py --package ezsnmp_data_logger``).
 
 - **[GUI-11]** Frozen desktop executables (``sys.frozen``) and GUI sessions
   launched from read-only working or installation directories (such as
