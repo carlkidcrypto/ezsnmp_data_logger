@@ -311,10 +311,13 @@ Windows 11 **Smart App Control** or **SmartScreen** may block unsigned ``.exe`` 
    & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m pip install --upgrade pip
    & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m pip install ezsnmp-data-logger
 
-   # Launch the Desktop GUI (Tkinter) or Web Studio
+   # Create Windows Desktop & Start Menu icons (Smart App Control-safe via pythonw.exe)
+   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m ezsnmp_data_logger.cli install-shortcuts
+
+   # Or launch the Desktop GUI (Tkinter) / Web Studio directly via signed python.exe
    New-Item -ItemType Directory -Force -Path "$env:APPDATA\EzSnmpDataLogger" | Out-Null
    Set-Location "$env:APPDATA\EzSnmpDataLogger"
-   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\ezsnmp-data-logger-gui.exe" --frontend tk
+   & "$env:USERPROFILE\.ezsnmp-data-logger-venv\Scripts\python.exe" -m ezsnmp_data_logger.cli gui --frontend tk
 
 Verifying Downloaded Release Artifacts
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

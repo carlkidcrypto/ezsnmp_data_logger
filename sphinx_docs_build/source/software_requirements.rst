@@ -241,14 +241,22 @@ Self-Contained Multi-Language Packaging Requirements
   and portable compressed archives (``.tar.gz``) bundling desktop entries
   and application icons.
 
+- **[PKG-10]** ``ezsnmp_data_logger/shortcuts.py`` and the
+  ``install-shortcuts`` CLI subcommand **Shall** create user-level Desktop and
+  Start Menu shortcuts (Windows ``.lnk`` targeting ``pythonw.exe`` /
+  ``python.exe -m ezsnmp_data_logger.cli gui`` with bundled ``app_icon.ico``
+  and ``%APPDATA%\EzSnmpDataLogger`` working directory, Linux ``.desktop``
+  entries, and macOS ``.command`` launchers) so wheel-installed copies launch
+  cleanly under Windows 11 Smart App Control without unsigned ``.exe`` shims.
+
 Command-Line Interface (CLI) Requirements
 =========================================
 
 - **[CLI-01]** The ``ezsnmp-data-logger`` CLI **Shall** provide ``run``,
   ``validate``, ``probe``, ``request``, ``set``, ``inspect``, ``init-config``,
-  ``gui``, ``schema``, ``version``, and ``help`` subcommands, while remaining
-  backward-compatible with legacy ``ezsnmp_loggerd --config <file>``
-  invocations.
+  ``gui``, ``install-shortcuts``, ``schema``, ``version``, and ``help``
+  subcommands, while remaining backward-compatible with legacy
+  ``ezsnmp_loggerd --config <file>`` invocations.
 
 - **[CLI-02]** Every operational CLI subcommand **Shall** support ``--json`` to
   emit machine-readable JSON documents (and newline-delimited ``started``,
