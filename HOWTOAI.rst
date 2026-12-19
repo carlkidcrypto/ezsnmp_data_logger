@@ -8,7 +8,7 @@ How to Use AI with ezsnmp_data_logger
 
 .. note::
 
-   Shared ecosystem agents, skills, and reusable workflows are maintained centrally; see `.github/README.md <.github/README.md>`_ for details and `.github/copilot-instructions.md <.github/copilot-instructions.md>`_ for Copilot instructions.
+   Shared ecosystem agents, skills, and reusable workflows are maintained centrally; see `.github/AI_TOOLING.md <.github/AI_TOOLING.md>`_ for details and `.github/copilot-instructions.md <.github/copilot-instructions.md>`_ for Copilot instructions.
 
 ----
 
