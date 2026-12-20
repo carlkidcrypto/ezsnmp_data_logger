@@ -24,23 +24,26 @@ Subcommand Reference
 
 1. ``init-config`` — Generate Starter Configuration
 ---------------------------------------------------
-Generates a valid, commented JSON configuration template.
+Generates a ready-to-use JSON configuration file from a built-in template.
 
 .. code-block:: bash
 
-   # Generate default demo configuration (2 DUTs, SQLite3 + JSONL + Prometheus sinks)
-   ezsnmp-data-logger init-config --template demo --output configs/my_lab.json
-
-   # Generate minimal stub configuration for lightweight local testing
+   # Generate minimal stub configuration (default: 1 stub DUT, CSV + SQLite3 sinks)
    ezsnmp-data-logger init-config --template minimal --output configs/minimal.json
 
-   # Generate configuration with all storage sinks enabled
-   ezsnmp-data-logger init-config --template all_sinks --output configs/production.json
+   # Generate demo configuration (3 stub DUTs, CSV + JSONL + SQLite3 sinks, Prometheus disabled)
+   ezsnmp-data-logger init-config --template demo --output configs/my_lab.json
+
+   # Generate enterprise configuration (2 ezsnmp DUTs, CSV + SQLite3 + PostgreSQL disabled)
+   ezsnmp-data-logger init-config --template enterprise --output configs/production.json
+
+   # Generate SNMPv3 authPriv configuration template
+   ezsnmp-data-logger init-config --template snmpv3 --output configs/snmpv3.json
 
 Options:
-- ``-t, --template <name>``: Template identifier (``demo``, ``minimal``, ``all_sinks``). Default is ``demo``.
+- ``--template <name>``: Template identifier (``minimal``, ``demo``, ``enterprise``, ``snmpv3``). Default is ``minimal``.
 - ``-o, --output <path>``: Output file path. If omitted, writes to ``stdout``.
-- ``--json``: Outputs structured JSON status with the generated content.
+- ``--json``: Outputs structured JSON status when writing to ``--output``.
 
 2. ``validate`` — Verify Configuration Syntax & Semantics
 ---------------------------------------------------------
@@ -118,9 +121,10 @@ Executes an immediate, ad-hoc SNMP request against a specific DUT using ``ezsnmp
        --dut edge-router-01 --op bulkwalk --oid 1.3.6.1.2.1.2.2.1.10 --record --json
 
 Options:
-- ``-d, --dut <name>``: Target DUT identifier from the JSON configuration.
-- ``-o, --op <operation>``: Operation name: ``get``, ``getnext``, ``walk``, ``bulkget``, ``bulkwalk``.
-- ``--oid <oids>``: Comma-separated list of OIDs to query.
+- ``--dut <name>``: Target DUT identifier from the JSON configuration.
+- ``--op, --operation <operation>``: Operation name: ``get``, ``getnext``, ``walk``, ``bulkget``, ``bulkwalk`` (default: ``get``).
+- ``--oid <oid>``: Target OID to query (repeatable to query multiple OIDs in a single request).
+- ``--max-repeaters <N>``: Maximum repeaters for ``bulkget`` / ``bulkwalk`` operations (default: ``10``).
 - ``--record``: If specified, pushes the returned SNMP results into the configured storage sinks.
 - ``--json``: Outputs structured JSON response.
 
@@ -169,11 +173,15 @@ Starts the high-performance C++17 telemetry polling engine loop. Polling threads
    # Run with a cap on maximum cycles (e.g. 10 cycles)
    ezsnmp-data-logger run --config configs/my_lab.json --max-cycles 10
 
-   # Override polling interval to 500ms
-   ezsnmp-data-logger run --config configs/my_lab.json --interval-ms 500
+   # Run for a fixed duration in seconds (overrides logger.run_duration_seconds)
+   ezsnmp-data-logger run --config configs/my_lab.json --duration 60
 
    # Continuous execution with real-time JSON event streaming (used by GUIs)
    ezsnmp-data-logger run --config configs/my_lab.json --json
+
+.. note::
+
+   Polling interval is configured in the JSON file via ``logger.poll_interval_ms``.
 
 Real-Time JSON Stream Event Protocol:
 When ``--json`` is passed to ``run``, the engine outputs NDJSON (newline-delimited JSON) events to ``stdout``:
@@ -235,8 +243,37 @@ Launches either the native Desktop Tkinter Studio or the Browser Web Studio, aut
    # Install operating system desktop launcher (.app on macOS, .desktop on Linux)
    ezsnmp-data-logger gui --install-launcher
 
-9. ``version`` — Inspect Engine Capabilities & Version
-------------------------------------------------------
+9. ``install-shortcuts`` — Create Desktop & Start Menu Shortcuts
+----------------------------------------------------------------
+Creates OS-native Desktop and Start Menu / Applications shortcuts for launching the GUI. On Windows, generates Smart App Control-safe ``.lnk`` shortcuts targeting the active signed ``pythonw.exe`` / ``python.exe`` rather than unsigned pip ``.exe`` launcher shims; on Linux creates freedesktop ``.desktop`` entries; on macOS creates a Desktop ``.command`` launcher.
+
+.. code-block:: bash
+
+   # Create Desktop and Start Menu shortcuts for the native Tk Desktop Studio
+   ezsnmp-data-logger install-shortcuts
+
+   # Preview planned shortcut paths without creating files
+   ezsnmp-data-logger install-shortcuts --dry-run
+
+   # Create only a Start Menu shortcut targeting the Browser Web Studio
+   ezsnmp-data-logger install-shortcuts --frontend web --no-desktop
+
+Options:
+- ``--frontend {tk,web}``: GUI frontend launched by the shortcut (default: ``tk``).
+- ``--no-desktop``: Skip creating a Desktop shortcut.
+- ``--no-start-menu``: Skip creating a Start Menu / Applications menu shortcut.
+- ``--dry-run``: Print planned shortcuts without creating files.
+
+10. ``schema`` — Output Configuration JSON Schema
+-------------------------------------------------
+Outputs the JSON Schema (Draft 2020-12) describing the ``ezsnmp_data_logger`` configuration format:
+
+.. code-block:: bash
+
+   ezsnmp-data-logger schema
+
+11. ``version`` — Inspect Engine Capabilities & Version
+-------------------------------------------------------
 Displays version information, CalSemVer metadata, and compiled engine capabilities.
 
 .. code-block:: bash

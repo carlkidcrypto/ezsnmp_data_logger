@@ -224,7 +224,7 @@ The ``ezsnmp-data-logger`` CLI provides unified access to the C++17 telemetry en
 
 .. code-block:: bash
 
-   # 1. Generate starter JSON configuration template ('demo', 'minimal', or 'all_sinks')
+   # 1. Generate starter JSON configuration template ('minimal', 'demo', 'enterprise', or 'snmpv3')
    ezsnmp-data-logger init-config --template demo --output configs/my_lab.json
 
    # 2. Validate configuration syntax, schema, and SNMP credentials
@@ -244,8 +244,8 @@ The ``ezsnmp-data-logger`` CLI provides unified access to the C++17 telemetry en
    # 6. Run a single polling cycle across all DUTs and exit
    ezsnmp-data-logger run --config configs/my_lab.json --once --json
 
-   # 7. Run continuous polling loop with streaming NDJSON event output
-   ezsnmp-data-logger run --config configs/my_lab.json --interval-ms 1000 --json
+   # 7. Run continuous polling loop with streaming NDJSON event output (or cap with --max-cycles / --duration)
+   ezsnmp-data-logger run --config configs/my_lab.json --json
 
    # 8. Query recent stored telemetry rows from SQLite3, CSV, or JSONL sinks
    ezsnmp-data-logger inspect --config configs/my_lab.json --limit 25 --json
