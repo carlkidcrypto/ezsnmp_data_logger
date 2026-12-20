@@ -6,9 +6,9 @@
 
 namespace ezsnmp_data_logger {
 
-std::string version() noexcept { return "2026.12.16b0"; }
+std::string version() noexcept { return "2026.12.20"; }
 
-std::string ezsnmp_target_version() noexcept { return "2026.11.28"; }
+std::string ezsnmp_target_version() noexcept { return "2026.12.19"; }
 
 bool is_valid_calsemver(std::string const& ver) {
    static std::regex const kCalSemVerPattern(
