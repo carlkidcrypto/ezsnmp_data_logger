@@ -1,0 +1,7 @@
+# LeakSanitizer (LSan) suppression file for known third-party global allocations.
+# Tracks https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/226
+
+leak:libnetsnmp
+leak:init_snmp
+leak:netsnmp_tdomain_init
+leak:libpq
