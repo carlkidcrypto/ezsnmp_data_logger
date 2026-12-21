@@ -20,12 +20,40 @@ namespace ezsnmp_data_logger {
  */
 class SqliteSink : public ISink {
   public:
+   /**
+    * @brief Open or create the SQLite3 database in WAL mode and initialize the schema.
+    * @param cfg Sink configuration supplying ``sqlite_path``, ``sqlite_commit_every_n``,
+    *            and ``sqlite_commit_every_ms``.
+    * @throws SinkError If parent directory creation, database opening, or DDL setup fails.
+    */
    explicit SqliteSink(SinkConfig const& cfg);
+
+   /**
+    * @brief Commit any open transaction, finalize prepared statements, and close the database.
+    */
    ~SqliteSink() override;
 
+   /**
+    * @brief Insert all samples from a polled batch, committing periodically per config.
+    * @param batch Timestamped batch of SNMP samples to persist.
+    * @throws SinkError If statement execution or transaction commit fails.
+    */
    void write(Batch const& batch) override;
+
+   /**
+    * @brief Commit any currently active SQLite3 write transaction immediately.
+    */
    void flush() override;
+
+   /**
+    * @brief Flush pending writes, finalize prepared statements, and close the database handle.
+    */
    void close() override;
+
+   /**
+    * @brief Return the sink type identifier (``"sqlite3"``).
+    * @return Sink type name.
+    */
    std::string name() const override { return "sqlite3"; }
 
   private:
