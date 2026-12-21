@@ -31,6 +31,7 @@ class LocaleManager:
         locale: str = "en",
         locale_file: str | Path | None = None,
     ) -> None:
+        """Initialize the manager with an active ``locale`` code and optional JSON catalog path."""
         self.locale = (locale or "en").strip().lower()
         self.locale_file = Path(locale_file).resolve() if locale_file else DEFAULT_LOCALE_PATH
         self._catalog: dict[str, Any] = {}

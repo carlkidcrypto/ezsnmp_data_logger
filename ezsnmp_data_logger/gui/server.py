@@ -48,6 +48,7 @@ class StudioHttpServer(ThreadingHTTPServer):
         bridge: CliSubprocessBridge,
         locale_mgr: LocaleManager | None = None,
     ) -> None:
+        """Bind the HTTP server with a shared CLI bridge and optional locale manager."""
         self.bridge = bridge
         self.locale_mgr = locale_mgr or get_default_locale_manager()
         super().__init__(server_address, StudioRequestHandler)
@@ -59,6 +60,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
     server: StudioHttpServer
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        """Suppress default stderr HTTP access logging to keep CLI output clean."""
         return
 
     def _send_json(self, payload: Any, status: int = HTTPStatus.OK) -> None:
@@ -93,6 +95,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_GET(self) -> None:  # noqa: N802
+        """Handle Browser Studio ``GET /api/*`` JSON endpoints and static asset requests.
+
+        Serves ``/api/status``, ``/api/locale``, ``/api/config``, ``/api/version``,
+        ``/api/schema``, ``/api/template``, and ``/api/inspect``, falling back to
+        files under ``STATIC_DIR`` for all other paths.
+        """
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
         bridge = self.server.bridge
@@ -151,6 +159,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self._send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
 
     def do_POST(self) -> None:  # noqa: N802
+        """Handle Browser Studio ``POST /api/*`` JSON action endpoints.
+
+        Dispatches ``/api/config``, ``/api/validate``, ``/api/probe``, ``/api/request``,
+        ``/api/set``, ``/api/run/start``, ``/api/run/stop``, ``/api/run/once``, and
+        ``/api/locale`` to ``CliSubprocessBridge`` or ``LocaleManager``.
+        """
         parsed = urllib.parse.urlparse(self.path)
         bridge = self.server.bridge
 
