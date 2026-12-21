@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EZSNMP_REPO_URL = "https://github.com/carlkidcrypto/ezsnmp.git"
-EZSNMP_CALSEMVER_TAG = "v2026.12.16b0"
+EZSNMP_CALSEMVER_TAG = "v2026.12.19"
 
 
 def _try_init_submodule(git_bin: str, dest: Path) -> bool:
@@ -82,7 +82,7 @@ def ensure_ezsnmp_source(target_dir: Path | None = None, tag: str = EZSNMP_CALSE
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Ensure pinned CalSemVer alpha ezsnmp C++17 sources are available."
+        description="Ensure pinned CalSemVer ezsnmp C++17 sources are available."
     )
     parser.add_argument("--tag", default=EZSNMP_CALSEMVER_TAG)
     parser.add_argument("--target-dir", default="")

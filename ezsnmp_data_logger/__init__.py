@@ -93,7 +93,7 @@ from .ezsnmp_data_logger import (
     version,
 )
 
-__version__ = "2026.12.16b0"
+__version__ = "2026.12.20"
 
 __all__ = [
     "__version__",

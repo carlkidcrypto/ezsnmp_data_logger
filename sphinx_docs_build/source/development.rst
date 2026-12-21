@@ -7,7 +7,7 @@ This guide covers building the self-contained C++17 engine, running GoogleTest a
 CalSemVer Standardization
 =========================
 
-``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.D`, currently ``2026.12.16b0``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.11.28``, git submodule ``third_party/ezsnmp`` at ``v2026.11.28``).
+``ezsnmp_data_logger`` follows **CalSemVer** (`YYYY.M.D`, currently ``2026.12.20``) and standardizes on `ezsnmp <https://github.com/carlkidcrypto/ezsnmp>`_'s self-contained CalSemVer release stream (``ezsnmp>=2026.12.19``, git submodule ``third_party/ezsnmp`` at ``v2026.12.19``).
 
 Install development dependencies from PyPI:
 
@@ -18,7 +18,7 @@ Install development dependencies from PyPI:
 Provisioning Self-Contained Native Sources
 ==========================================
 
-Before compiling from a fresh git clone, initialize the ``third_party/ezsnmp`` git submodule (``v2026.11.28``) and provision the SHA-256-verified SQLite3 C amalgamation (`third_party/sqlite3/`):
+Before compiling from a fresh git clone, initialize the ``third_party/ezsnmp`` git submodule (``v2026.12.19``) and provision the SHA-256-verified SQLite3 C amalgamation (`third_party/sqlite3/`):
 
 .. code-block:: bash
 

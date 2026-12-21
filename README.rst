@@ -79,7 +79,7 @@ EzSnmp Data Logger
 Introduction
 ------------
 
-**EzSnmp Data Logger** (``ezsnmp_data_logger``) is a **self-contained**, portable **C++17** SNMP telemetry collection and storage package built directly on top of `EzSnmp <https://github.com/carlkidcrypto/ezsnmp>`_ (standardized on the **CalSemVer** release stream ``ezsnmp>=2026.11.28``).
+**EzSnmp Data Logger** (``ezsnmp_data_logger``) is a **self-contained**, portable **C++17** SNMP telemetry collection and storage package built directly on top of `EzSnmp <https://github.com/carlkidcrypto/ezsnmp>`_ (standardized on the **CalSemVer** release stream ``ezsnmp>=2026.12.19``).
 
 Every distributed language package—**Python**, **JavaScript (Node.js N-API)**, **C# (.NET 8+)**, and **Go (cgo)**—is built to be **100% self-contained** so end users never have to install extra native libraries (Net-SNMP, OpenSSL, SQLite3, or SWIG).
 
@@ -87,7 +87,7 @@ Key Highlights
 --------------
 
 1. **Powered by EzSnmp ("net-snmp" Layer — CalSemVer Standardized):**
-   Uses ``ezsnmp``'s C++17 ``SessionBase`` and ``Result`` classes (`v2026.11.28`) to execute SNMPv1, SNMPv2c, and SNMPv3 (``noAuthNoPriv``, ``authNoPriv``, ``authPriv``) ``get``, ``getnext``, ``walk``, ``bulkget``, ``bulkwalk``, and ``set`` operations against Devices Under Test (DUTs), normalizing returned bindings into typed telemetry records.
+   Uses ``ezsnmp``'s C++17 ``SessionBase`` and ``Result`` classes (`v2026.12.19`) to execute SNMPv1, SNMPv2c, and SNMPv3 (``noAuthNoPriv``, ``authNoPriv``, ``authPriv``) ``get``, ``getnext``, ``walk``, ``bulkget``, ``bulkwalk``, and ``set`` operations against Devices Under Test (DUTs), normalizing returned bindings into typed telemetry records.
 2. **Self-Contained Packages Across All 4 SWIG Target Languages:**
    Statically embeds the public-domain **SQLite3** C amalgamation directly into every binary and bundles/relocates **Net-SNMP 5.10 + OpenSSL** runtime libraries inside **Python** (`cibuildwheel`), **JavaScript / Node.js N-API** (`bindings/javascript/`), **C# / .NET** (`bindings/csharp/`), and **Go** (`bindings/go/`) packages—zero external system libraries required by users!
 3. **Multi-Sink Telemetry Persistence:**
@@ -134,11 +134,11 @@ Installation
 
 Standalone Desktop Applications (No Python Required)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-- **macOS Disk Image (.dmg):** Download ``EzSnmpDataLogger-macOS-arm64.dmg`` from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`_, mount, and drag **EzSnmpDataLogger.app** to ``/Applications``.
-- **Windows Setup Installer (.exe):** Download ``EzSnmpDataLogger-Windows-x64-Setup.exe`` from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`_ (WinGet community package distribution via ``winget install carlkidcrypto.EzSnmpDataLogger`` is currently marked as **FUTURE / WIP** pending credentials setup).
+- **macOS Disk Image (.dmg):** Download ``EzSnmpDataLogger-macOS-arm64.dmg`` from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`__, mount, and drag **EzSnmpDataLogger.app** to ``/Applications``.
+- **Windows Setup Installer (.exe):** Download ``EzSnmpDataLogger-Windows-x64-Setup.exe`` from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`__ (WinGet community package distribution via ``winget install carlkidcrypto.EzSnmpDataLogger`` is currently marked as **FUTURE / WIP** pending credentials setup).
 
 - **Windows Portable (.exe / .zip):** Download portable ``EzSnmpDataLogger-Windows-x64.exe`` or ``EzSnmpDataLogger-Windows-x64.zip``.
-- **Linux Packages (.deb & .rpm):** Download ``EzSnmpDataLogger-Linux-x86_64.deb`` (Ubuntu/Debian) or ``EzSnmpDataLogger-Linux-x86_64.rpm`` (Fedora/RHEL/openSUSE) from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`_, or extract portable ``EzSnmpDataLogger-Linux-x86_64.tar.gz``.
+- **Linux Packages (.deb & .rpm):** Download ``EzSnmpDataLogger-Linux-x86_64.deb`` (Ubuntu/Debian) or ``EzSnmpDataLogger-Linux-x86_64.rpm`` (Fedora/RHEL/openSUSE) from `GitHub Releases <https://github.com/carlkidcrypto/ezsnmp_data_logger/releases>`__, or extract portable ``EzSnmpDataLogger-Linux-x86_64.tar.gz``.
 
 pip Package Installation
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -149,7 +149,7 @@ macOS (Apple Silicon & Intel)
 .. code-block:: bash
 
    python3 -m pip install --upgrade pip
-   python3 -m pip install "ezsnmp-data-logger>=2026.12.16b0"
+   python3 -m pip install "ezsnmp-data-logger>=2026.12.20"
 
    # Install native macOS Application Launcher in ~/Applications with Retina icon:
    ezsnmp-data-logger-gui --install-launcher
@@ -160,7 +160,7 @@ Windows (Windows 10 / 11 / Server)
 .. code-block:: powershell
 
    py -m pip install --upgrade pip
-   py -m pip install "ezsnmp-data-logger>=2026.12.16b0"
+   py -m pip install "ezsnmp-data-logger>=2026.12.20"
 
    # Install Windows desktop launcher shortcut with custom icon:
    ezsnmp-data-logger-gui --install-launcher
@@ -171,7 +171,7 @@ Linux (Ubuntu, Debian, Fedora, RHEL, Arch, Alpine)
 .. code-block:: bash
 
    python3 -m pip install --upgrade pip
-   python3 -m pip install "ezsnmp-data-logger>=2026.12.16b0"
+   python3 -m pip install "ezsnmp-data-logger>=2026.12.20"
 
    # Install desktop launcher (.desktop) in ~/.local/share/applications/:
    ezsnmp-data-logger-gui --install-launcher
@@ -338,4 +338,4 @@ Every GitHub Release publishes ``SHA256SUMS.txt``, GitHub SLSA Build Provenance 
 License
 -------
 
-EzSnmp Data Logger is released under the **MIT** license. Please see `LICENSE <LICENSE>`_ for details.
+EzSnmp Data Logger is released under the **MIT** license. Please see `LICENSE <LICENSE>`__ for details.

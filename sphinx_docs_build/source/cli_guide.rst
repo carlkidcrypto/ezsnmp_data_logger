@@ -284,7 +284,7 @@ Text Output:
 
 .. code-block:: text
 
-   ezsnmp-data-logger 2026.12.16b0 (ezsnmp=yes, sqlite3=yes, psql=no)
+   ezsnmp-data-logger 2026.12.20 (ezsnmp=yes, sqlite3=yes, psql=no)
 
 JSON Output:
 
@@ -295,7 +295,7 @@ JSON Output:
 .. code-block:: json
 
    {
-     "version": "2026.12.16b0",
+     "version": "2026.12.20",
      "calsemver": true,
      "capabilities": {
        "ezsnmp": true,
