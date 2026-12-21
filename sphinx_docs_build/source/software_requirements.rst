@@ -326,15 +326,17 @@ Cross-Platform GUI Requirements
   installable on macOS (``.app`` bundle with Retina ``app_icon.icns``), Linux
   (``.desktop`` entry with ``app_icon.png``), and Windows via
   ``ezsnmp-data-logger-gui --install-launcher`` and
-  ``carlkidcrypto/shared-workflows`` (``scripts/install_desktop_launcher.py --package ezsnmp_data_logger``).
+  ``carlkidcrypto/shared-workflows``
+  (``scripts/install_desktop_launcher.py --package ezsnmp_data_logger``).
 
 - **[GUI-11]** Frozen desktop executables (``sys.frozen``) and GUI sessions
   launched from read-only working or installation directories (such as
   ``Program Files`` on Windows or ``/`` from macOS ``.app`` bundles) **Shall**
   resolve their default configuration path via ``resolve_default_config_path``
-  to a writable per-user configuration directory (``%APPDATA%\EzSnmpDataLogger\config.json``
-  on Windows, ``~/Library/Application Support/EzSnmpDataLogger/config.json`` on
-  macOS, and ``$XDG_CONFIG_HOME/EzSnmpDataLogger/config.json`` on Linux).
+  to a writable per-user configuration directory
+  (``%APPDATA%\EzSnmpDataLogger\config.json`` on Windows,
+  ``~/Library/Application Support/EzSnmpDataLogger/config.json`` on macOS, and
+  ``$XDG_CONFIG_HOME/EzSnmpDataLogger/config.json`` on Linux).
 
 Testing, Documentation & CI/CD Requirements
 ===========================================
@@ -479,9 +481,9 @@ Testing, Documentation & CI/CD Requirements
   regressions and module size drift on pull requests via Codecov JavaScript
   Bundle Analysis using ``@codecov/bundle-analyzer``.
 
-- **[CICD-17]** A standalone workflow (``.github/workflows/gui_screenshots.yml``)
-  **Shall** dynamically discover all supported locales from
-  ``ezsnmp_data_logger/gui/locale.json``, execute
+- **[CICD-17]** A standalone workflow
+  (``.github/workflows/gui_screenshots.yml``) **Shall** dynamically discover
+  all supported locales from ``ezsnmp_data_logger/gui/locale.json``, execute
   ``python_tests/test_gui_screenshots.py`` across every OS (``ubuntu-latest``,
   ``macos-latest``, ``windows-latest``) and locale on pull requests whenever
   source code changes (via smart file-change detection) as well as on published
@@ -495,11 +497,11 @@ Testing, Documentation & CI/CD Requirements
   with Immutable Releases protection.
 
 - **[CICD-18]** Memory-leak verification **Shall** execute Valgrind
-  (``--tool=memcheck --leak-check=full --show-leak-kinds=definite,indirect,possible``)
-  on ``ubuntu-latest`` across both the Python SWIG test suite
-  (``.github/workflows/tests_python.yml`` with ``PYTHONMALLOC=malloc`` and
-  CPython's ``valgrind-python.supp``) and every native C++17 GoogleTest binary
-  (``.github/workflows/tests_cpp_native.yml``), upload full Valgrind report
-  artifacts, and publish collapsible sticky PR summary comments
-  (``<!-- ezsnmp-data-logger-python-valgrind -->`` and
+  (``--tool=memcheck --leak-check=full``
+  ``--show-leak-kinds=definite,indirect,possible``) on ``ubuntu-latest`` across
+  both the Python SWIG test suite (``.github/workflows/tests_python.yml`` with
+  ``PYTHONMALLOC=malloc`` and CPython's ``valgrind-python.supp``) and every
+  native C++17 GoogleTest binary (``.github/workflows/tests_cpp_native.yml``),
+  upload full Valgrind report artifacts, and publish collapsible sticky PR
+  summary comments (``<!-- ezsnmp-data-logger-python-valgrind -->`` and
   ``<!-- ezsnmp-data-logger-cpp-valgrind -->``) and commit comments on pushes.
