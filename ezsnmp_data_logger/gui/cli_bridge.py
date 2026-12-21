@@ -57,6 +57,11 @@ class CliSubprocessBridge:
     """Thread-safe controller that drives `ezsnmp-data-logger` strictly via CLI + JSON."""
 
     def __init__(self, config_path: str | Path, cli_override: str = "") -> None:
+        """Initialize the bridge for a JSON configuration file and optional CLI override.
+
+        Creates a starter configuration via ``init-config`` if ``config_path`` does not
+        yet exist and synchronizes GUI log-buffer and executable preferences from it.
+        """
         self.config_path = Path(config_path).expanduser().resolve()
         self._lock = threading.RLock()
         self._cli_override = cli_override
@@ -115,6 +120,7 @@ class CliSubprocessBridge:
             pass
 
     def cli_base_command(self) -> list[str]:
+        """Return the resolved base argv list used to invoke ``ezsnmp-data-logger``."""
         return resolve_cli_command(self._cli_override)
 
     @staticmethod
@@ -183,15 +189,18 @@ class CliSubprocessBridge:
     # --- JSON Configuration File Access ---
 
     def load_config_text(self) -> str:
+        """Read and return the raw JSON configuration text from ``self.config_path``."""
         return self.config_path.read_text(encoding="utf-8-sig")
 
     def load_config_dict(self) -> dict[str, Any]:
+        """Parse ``self.config_path`` and return the root JSON configuration object."""
         data = json.loads(self.load_config_text())
         if not isinstance(data, dict):
             raise ValueError("Root JSON configuration must be an object")
         return data
 
     def save_config_text(self, raw_json: str) -> dict[str, Any]:
+        """Atomically write formatted JSON text to ``self.config_path`` and validate via CLI."""
         # Validate syntax as valid JSON first, then write atomically and validate via CLI
         parsed = json.loads(raw_json)
         formatted = json.dumps(parsed, indent=2) + "\n"
@@ -203,25 +212,31 @@ class CliSubprocessBridge:
         return self.validate()
 
     def save_config_dict(self, config_obj: dict[str, Any]) -> dict[str, Any]:
+        """Serialize ``config_obj`` to formatted JSON, save atomically, and validate via CLI."""
         return self.save_config_text(json.dumps(config_obj, indent=2))
 
     # --- One-Shot CLI Operations ---
 
     def version_info(self) -> dict[str, Any]:
+        """Run ``ezsnmp-data-logger version --json`` and return the parsed CLI result."""
         return self._exec_cli(["version", "--json"])
 
     def schema(self) -> dict[str, Any]:
+        """Run ``ezsnmp-data-logger schema`` and return the Draft 2020-12 JSON Schema result."""
         return self._exec_cli(["schema"])
 
     def init_config_template(self, template_name: str = "demo") -> dict[str, Any]:
+        """Run ``ezsnmp-data-logger init-config --template <template_name>`` and return the result."""
         return self._exec_cli(["init-config", "--template", template_name])
 
     def validate(self, config_text: str | None = None) -> dict[str, Any]:
+        """Validate either ``config_text`` (via ``--config-string``) or ``self.config_path``."""
         if config_text is not None:
             return self._exec_cli(["validate", "--config-string", config_text, "--json"])
         return self._exec_cli(["validate", "--config", str(self.config_path), "--json"])
 
     def probe(self, dut_name: str = "") -> dict[str, Any]:
+        """Run ``ezsnmp-data-logger probe --json`` for all DUTs or a single ``dut_name``."""
         args = ["probe", "--config", str(self.config_path), "--json"]
         if dut_name.strip():
             args.extend(["--dut", dut_name.strip()])
@@ -235,6 +250,7 @@ class CliSubprocessBridge:
         max_repeaters: int = 10,
         record: bool = False,
     ) -> dict[str, Any]:
+        """Execute an ad-hoc SNMP read operation via ``request --json`` and ingest any batch."""
         args = [
             "request",
             "--config",
@@ -267,6 +283,7 @@ class CliSubprocessBridge:
         value: str,
         record: bool = False,
     ) -> dict[str, Any]:
+        """Execute an SNMP SET via ``set --json`` for ``dut_name`` and ingest any returned batch."""
         args = [
             "set",
             "--config",
@@ -291,6 +308,7 @@ class CliSubprocessBridge:
         return res
 
     def run_once(self) -> dict[str, Any]:
+        """Run a single polling cycle via ``run --once --json`` and update cached stats/batches."""
         res = self._exec_cli(
             ["run", "--config", str(self.config_path), "--once", "--json"], timeout=60.0
         )
@@ -310,6 +328,7 @@ class CliSubprocessBridge:
         dut: str = "",
         metric: str = "",
     ) -> dict[str, Any]:
+        """Query persisted telemetry rows via ``inspect --json`` with optional DUT/metric filters."""
         args = [
             "inspect",
             "--config",
@@ -327,10 +346,12 @@ class CliSubprocessBridge:
     # --- Streaming Background CLI `run --json` Process Management ---
 
     def is_running(self) -> bool:
+        """Return ``True`` if a background ``run --json`` CLI subprocess is currently active."""
         with self._lock:
             return self._run_proc is not None and self._run_proc.poll() is None
 
     def start_run(self) -> dict[str, Any]:
+        """Spawn a background ``run --json`` CLI subprocess and stream stdout/stderr NDJSON."""
         with self._lock:
             if self._run_proc is not None and self._run_proc.poll() is None:
                 return {"ok": True, "already_running": True, "pid": self._run_proc.pid}
@@ -367,6 +388,7 @@ class CliSubprocessBridge:
             return {"ok": True, "pid": proc.pid, "audit": audit}
 
     def stop_run(self, timeout: float = 8.0) -> dict[str, Any]:
+        """Gracefully stop the background CLI ``run`` subprocess, killing it after ``timeout`` s."""
         with self._lock:
             proc = self._run_proc
         if proc is None:
