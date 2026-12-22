@@ -1,6 +1,33 @@
-Last Updated: 2026-12-17 06:25:51 UTC
+Last Updated: 2026-12-21 03:05:28 UTC
 
 # Changelog
+
+<a name="v2026.12.20"></a>
+## [v2026.12.20](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.12.16b0...v2026.12.20) (2026-12-20)
+
+### Changes
+
+#### Bug Fixes
+- fix(docs): rename .github/README.md to .github/AI_TOOLING.md so GitHub renders root README ([#221](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/221))
+
+#### Documentation Updates
+- docs: fix inaccurate CLI flags/templates and document install-shortcuts and schema ([#223](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/223))
+- docs: add versioned documentation for v2026.12.16b0 ([#210](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/210))
+
+#### Features
+- feat(ci): add compile-time ASan/UBSan POC for C++ tests ([#226](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/226)) ([#227](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/227))
+- feat(shortcuts): add install-shortcuts CLI subcommand for Windows Desktop/Start Menu icons ([#220](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/220))
+
+#### Maintenance
+- chore(release): prepare stable release v2026.12.20 and bump ezsnmp to 2026.12.19 ([#232](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/232))
+- chore(aw): upgrade gh-aw to v1.4.8 and recompile agentic workflows ([#222](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/222))
+- chore(tools): prune superseded tools/install_desktop_launcher.py ([#214](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/214))
+- chore(ci): bump shared-workflows SHA to e3c8f17 ([#213](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/213))
+
+#### Updates & Improvements
+- [changelog] Update CHANGELOG.md ([#209](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/209))
+
+---
 
 <a name="v2026.12.16b0"></a>
 ## [v2026.12.16b0](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.11.29...v2026.12.16b0) (2026-12-16)
