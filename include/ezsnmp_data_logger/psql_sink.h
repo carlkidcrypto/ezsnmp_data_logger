@@ -19,12 +19,41 @@ namespace ezsnmp_data_logger {
  */
 class PsqlSink : public ISink {
   public:
+   /**
+    * @brief Connect to PostgreSQL, initialize the schema, and prepare insert statements.
+    * @param cfg Sink configuration supplying ``psql_conninfo``, ``psql_batch_size``,
+    *            ``psql_reconnect_delay_ms``, and ``psql_enable_timescaledb``.
+    * @throws SinkError If ``libpq`` support is not compiled in, ``psql_conninfo`` is empty,
+    *                   or the initial database connection/DDL fails.
+    */
    explicit PsqlSink(SinkConfig const& cfg);
+
+   /**
+    * @brief Flush any buffered samples and close the PostgreSQL connection.
+    */
    ~PsqlSink() override;
 
+   /**
+    * @brief Buffer samples from a polled batch and flush when ``psql_batch_size`` is reached.
+    * @param batch Timestamped batch of SNMP samples to persist.
+    * @throws SinkError If reconnecting or executing the batch transaction fails.
+    */
    void write(Batch const& batch) override;
+
+   /**
+    * @brief Commit all currently buffered samples to PostgreSQL immediately.
+    */
    void flush() override;
+
+   /**
+    * @brief Flush buffered samples and release the ``libpq`` connection handle.
+    */
    void close() override;
+
+   /**
+    * @brief Return the sink type identifier (``"psql"``).
+    * @return Sink type name.
+    */
    std::string name() const override { return "psql"; }
 
   private:
