@@ -19,7 +19,7 @@ import prepare_sqlite3_amalgamation  # noqa: E402
 
 
 def main() -> int:
-    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation()
+    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(REPO_ROOT / "third_party" / "sqlite3")
     prepare_ezsnmp_source.ensure_ezsnmp_source()
     rc = generate_swig_bindings.main(
         ["--languages", "go", "--output-dir", str(GO_DIR / "generated")]
