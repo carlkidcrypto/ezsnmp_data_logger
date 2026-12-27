@@ -3,83 +3,20 @@
 
 from __future__ import annotations
 
-import importlib.util
-import shutil
-import subprocess
 import sys
-import tempfile
-import urllib.request
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
-_SHARED_WORKFLOWS_SHA = "e81b0e5715f292f1345242a415aa4da1e4a95899"
-_SCRIPT_NAME = "bundle_native_package.py"
+_TOOLS_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_DIR))
+
+from _shared_workflows_loader import load_shared_script  # noqa: E402
+
 _DEFAULT_PROJECT = "ezsnmp_data_logger"
-_RAW_URL = (
-    f"https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/"
-    f"{_SHARED_WORKFLOWS_SHA}/scripts/{_SCRIPT_NAME}"
-)
+REPO_ROOT = _TOOLS_DIR.parent
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-
-
-def _resolve_canonical_script() -> Path:
-    local = REPO_ROOT.parent / "shared-workflows" / "scripts" / _SCRIPT_NAME
-    if local.is_file():
-        return local
-    cache_dir = (
-        Path(tempfile.gettempdir()) / "carlkidcrypto-shared-workflows" / _SHARED_WORKFLOWS_SHA
-    )
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    cached = cache_dir / _SCRIPT_NAME
-    if cached.is_file() and cached.stat().st_size > 0:
-        return cached
-    tmp = cache_dir / f".{_SCRIPT_NAME}.tmp"
-    curl_bin = shutil.which("curl")
-    if curl_bin:
-        res = subprocess.run(
-            [
-                curl_bin,
-                "--proto",
-                "=https",
-                "-fsSL",
-                "--retry",
-                "3",
-                "--retry-delay",
-                "2",
-                "-o",
-                str(tmp),
-                _RAW_URL,
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if res.returncode == 0 and tmp.is_file() and tmp.stat().st_size > 0:
-            tmp.replace(cached)
-            return cached
-    with urllib.request.urlopen(_RAW_URL, timeout=60) as resp:
-        tmp.write_bytes(resp.read())
-    tmp.replace(cached)
-    return cached
-
-
-def _load_canonical() -> ModuleType:
-    mod_name = "_shared_workflows_bundle_native_package"
-    if mod_name in sys.modules:
-        return sys.modules[mod_name]
-    script_path = _resolve_canonical_script()
-    spec = importlib.util.spec_from_file_location(mod_name, script_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Unable to load canonical script: {script_path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[mod_name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-_canonical = _load_canonical()
+_canonical = load_shared_script("bundle_native_package.py", repo_root=REPO_ROOT)
 
 _bundle_linux = _canonical._bundle_linux
 _bundle_macos = _canonical._bundle_macos
