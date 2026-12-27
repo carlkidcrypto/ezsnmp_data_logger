@@ -1,500 +1,138 @@
 #!/usr/bin/env python3
-"""Bundle and relocate native shared libraries so SWIG language packages are self-contained.
-
-Supports the 4 target languages (python, javascript/Node.js N-API, csharp/.NET, go/cgo)
-across Linux ($ORIGIN via patchelf), macOS (@loader_path via install_name_tool + codesign),
-and Windows (side-by-side DLL bundling).
-"""
+"""Thin shim delegating native library bundling to carlkidcrypto/shared-workflows."""
 
 from __future__ import annotations
 
-import argparse
-import json
-import os
-import re
+import importlib.util
 import shutil
-import stat
 import subprocess
 import sys
+import tempfile
+import urllib.request
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
-MACOS_SYSTEM_PREFIXES = (
-    "/usr/lib/",
-    "/System/Library/",
-    "/Library/Frameworks/Python.framework/",
-    "/Applications/Xcode.app/",
+_SHARED_WORKFLOWS_SHA = "e81b0e5715f292f1345242a415aa4da1e4a95899"
+_SCRIPT_NAME = "bundle_native_package.py"
+_DEFAULT_PROJECT = "ezsnmp_data_logger"
+_RAW_URL = (
+    f"https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/"
+    f"{_SHARED_WORKFLOWS_SHA}/scripts/{_SCRIPT_NAME}"
 )
 
-LINUX_SYSTEM_LIB_PREFIXES = (
-    "linux-vdso.so",
-    "ld-linux",
-    "ld-musl",
-    "libc.so",
-    "libm.so",
-    "libdl.so",
-    "libpthread.so",
-    "librt.so",
-    "libresolv.so",
-    "libutil.so",
-    "libnsl.so",
-    "libgcc_s.so",
-    "libstdc++.so",
-    "libpython",
-)
-
-WINDOWS_SYSTEM_DLL_PREFIXES = (
-    "kernel32.dll",
-    "user32.dll",
-    "advapi32.dll",
-    "ws2_32.dll",
-    "iphlpapi.dll",
-    "crypt32.dll",
-    "bcrypt.dll",
-    "secur32.dll",
-    "shell32.dll",
-    "ole32.dll",
-    "ucrtbase.dll",
-    "vcruntime",
-    "msvcp",
-    "api-ms-win-",
-    "python3",
-    "node.exe",
-)
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def _macos_list_deps(binary: Path) -> list[str]:
-    res = subprocess.run(
-        ["otool", "-L", str(binary)],
-        capture_output=True,
-        text=True,
-        check=True,
+def _resolve_canonical_script() -> Path:
+    local = REPO_ROOT.parent / "shared-workflows" / "scripts" / _SCRIPT_NAME
+    if local.is_file():
+        return local
+    cache_dir = (
+        Path(tempfile.gettempdir()) / "carlkidcrypto-shared-workflows" / _SHARED_WORKFLOWS_SHA
     )
-    deps: list[str] = []
-    lines = res.stdout.splitlines()
-    for idx, line in enumerate(lines):
-        if idx == 0:
-            continue
-        stripped = line.strip()
-        if not stripped:
-            continue
-        dep_path = stripped.split(" (", 1)[0].strip()
-        deps.append(dep_path)
-    return deps
-
-
-def _macos_is_external_dep(dep: str, own_path: Path) -> bool:
-    if dep == str(own_path) or Path(dep).name == own_path.name and not dep.startswith("/"):
-        return False
-    if dep.startswith(("@loader_path", "@executable_path", "@rpath/Python")):
-        return False
-    if dep.startswith(MACOS_SYSTEM_PREFIXES):
-        return False
-    return dep.startswith("/") or dep.startswith("@rpath/")
-
-
-def _macos_resolve_dep(dep: str, search_dirs: list[Path]) -> Path | None:
-    if dep.startswith("/"):
-        p = Path(dep)
-        if p.is_file():
-            return p.resolve()
-    name = Path(dep).name
-    for d in search_dirs:
-        cand = d / name
-        if cand.is_file():
-            return cand.resolve()
-    return None
-
-
-def _codesign_adhoc(target: Path) -> None:
-    codesign_bin = shutil.which("codesign")
-    if codesign_bin:
-        subprocess.run(
-            [codesign_bin, "--force", "--sign", "-", str(target)],
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached = cache_dir / _SCRIPT_NAME
+    if cached.is_file() and cached.stat().st_size > 0:
+        return cached
+    tmp = cache_dir / f".{_SCRIPT_NAME}.tmp"
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        res = subprocess.run(
+            [
+                curl_bin,
+                "--proto",
+                "=https",
+                "-fsSL",
+                "--retry",
+                "3",
+                "--retry-delay",
+                "2",
+                "-o",
+                str(tmp),
+                _RAW_URL,
+            ],
             capture_output=True,
             text=True,
             check=False,
         )
+        if res.returncode == 0 and tmp.is_file() and tmp.stat().st_size > 0:
+            tmp.replace(cached)
+            return cached
+    with urllib.request.urlopen(_RAW_URL, timeout=60) as resp:
+        tmp.write_bytes(resp.read())
+    tmp.replace(cached)
+    return cached
 
 
-def _bundle_macos(
-    artifact: Path,
-    libs_dir: Path,
-    search_dirs: list[Path],
-) -> list[str]:
-    libs_dir.mkdir(parents=True, exist_ok=True)
-    rel_libs = os.path.relpath(libs_dir, artifact.parent)
-    loader_prefix = "@loader_path" if rel_libs == "." else f"@loader_path/{rel_libs}"
+def _load_canonical() -> ModuleType:
+    mod_name = "_shared_workflows_bundle_native_package"
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
+    script_path = _resolve_canonical_script()
+    spec = importlib.util.spec_from_file_location(mod_name, script_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load canonical script: {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = module
+    spec.loader.exec_module(module)
+    return module
 
-    copied_map: dict[str, Path] = {}
-    queue: list[Path] = [artifact]
-    visited: set[Path] = set()
 
-    # 1. Discover and copy all transitive non-OS .dylibs into libs_dir
-    while queue:
-        current = queue.pop(0)
-        if current in visited:
-            continue
-        visited.add(current)
+_canonical = _load_canonical()
 
-        for dep in _macos_list_deps(current):
-            if not _macos_is_external_dep(dep, current):
-                continue
-            resolved = _macos_resolve_dep(dep, search_dirs)
-            if resolved is None:
-                continue
-            dest_name = Path(dep).name
-            dest_path = libs_dir / dest_name
-            if not dest_path.exists():
-                shutil.copy2(resolved, dest_path)
-                dest_path.chmod(dest_path.stat().st_mode | stat.S_IWUSR | stat.S_IXUSR)
-                queue.append(dest_path)
-            copied_map[dep] = dest_path
+_bundle_linux = _canonical._bundle_linux
+_bundle_macos = _canonical._bundle_macos
+_bundle_windows = _canonical._bundle_windows
+_pe_extract_dll_imports = _canonical._pe_extract_dll_imports
+verify_self_contained = _canonical.verify_self_contained
 
-    # 2. Rewrite install names on every copied .dylib inside libs_dir
-    for bundled_lib in sorted(libs_dir.glob("*.dylib")):
-        bundled_lib.chmod(bundled_lib.stat().st_mode | stat.S_IWUSR)
-        subprocess.run(
-            ["install_name_tool", "-id", f"@loader_path/{bundled_lib.name}", str(bundled_lib)],
-            check=True,
+
+def collect_search_dirs(
+    extra_search_dirs: list[Path] | None = None,
+    project: str | None = _DEFAULT_PROJECT,
+    lib_names: list[str] | None = None,
+    extra_env_vars: list[str] | None = None,
+) -> list[Path]:
+    """Collect runtime library search directories defaulting to the ezsnmp_data_logger preset."""
+    return list(
+        _canonical.collect_search_dirs(
+            extra_search_dirs=extra_search_dirs,
+            project=project,
+            lib_names=lib_names,
+            extra_env_vars=extra_env_vars,
         )
-        for dep in _macos_list_deps(bundled_lib):
-            cand = libs_dir / Path(dep).name
-            if _macos_is_external_dep(dep, bundled_lib) and cand.is_file():
-                subprocess.run(
-                    [
-                        "install_name_tool",
-                        "-change",
-                        dep,
-                        f"@loader_path/{cand.name}",
-                        str(bundled_lib),
-                    ],
-                    check=True,
-                )
-        _codesign_adhoc(bundled_lib)
-
-    # 3. Rewrite load commands on the primary artifact
-    artifact.chmod(artifact.stat().st_mode | stat.S_IWUSR)
-    for dep in _macos_list_deps(artifact):
-        cand = libs_dir / Path(dep).name
-        if _macos_is_external_dep(dep, artifact) and cand.is_file():
-            subprocess.run(
-                [
-                    "install_name_tool",
-                    "-change",
-                    dep,
-                    f"{loader_prefix}/{cand.name}",
-                    str(artifact),
-                ],
-                check=True,
-            )
-    _codesign_adhoc(artifact)
-
-    return sorted(p.name for p in libs_dir.glob("*.dylib"))
-
-
-def _linux_list_deps(binary: Path, clean_env: bool = False) -> list[tuple[str, str]]:
-    env = dict(os.environ)
-    if clean_env:
-        env.pop("LD_LIBRARY_PATH", None)
-    res = subprocess.run(["ldd", str(binary)], capture_output=True, text=True, check=True, env=env)
-    pairs: list[tuple[str, str]] = []
-    for line in res.stdout.splitlines():
-        line = line.strip()
-        if "=>" in line:
-            left, right = line.split("=>", 1)
-            soname = left.strip()
-            resolved = right.strip().split(" (", 1)[0].strip()
-            pairs.append((soname, resolved))
-    return pairs
-
-
-def _linux_is_system_lib(soname: str) -> bool:
-    return any(soname.startswith(p) for p in LINUX_SYSTEM_LIB_PREFIXES)
-
-
-def _bundle_linux(artifact: Path, libs_dir: Path) -> list[str]:
-    libs_dir.mkdir(parents=True, exist_ok=True)
-    rel_libs = os.path.relpath(libs_dir, artifact.parent)
-    rpath_expr = "$ORIGIN" if rel_libs == "." else f"$ORIGIN/{rel_libs}"
-
-    for soname, resolved in _linux_list_deps(artifact):
-        if _linux_is_system_lib(soname) or not resolved or resolved == "not found":
-            continue
-        src = Path(resolved)
-        if src.is_file():
-            dest = libs_dir / soname
-            if not dest.exists():
-                shutil.copy2(src.resolve(), dest)
-                dest.chmod(0o755)
-
-    patchelf_bin = shutil.which("patchelf")
-    if patchelf_bin:
-        for bundled in sorted(libs_dir.glob("*.so*")):
-            subprocess.run([patchelf_bin, "--set-rpath", "$ORIGIN", str(bundled)], check=True)
-        subprocess.run([patchelf_bin, "--set-rpath", rpath_expr, str(artifact)], check=True)
-
-    return sorted(p.name for p in libs_dir.glob("*.so*"))
-
-
-def _pe_extract_dll_imports(binary: Path) -> list[str]:
-    data = binary.read_bytes()
-    valid_chars = set(b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
-    matches: set[str] = set()
-    offset = 0
-    lower_data = data.lower()
-    needle = b".dll"
-    while True:
-        idx = lower_data.find(needle, offset)
-        if idx == -1:
-            break
-        start = idx
-        while start > 0 and data[start - 1] in valid_chars:
-            start -= 1
-        raw_name = data[start : idx + 4]
-        if len(raw_name) > 4:
-            name = raw_name.decode("ascii", errors="ignore")
-            matches.add(name)
-        offset = idx + 4
-
-    names = []
-    for name in sorted(matches):
-        low = name.lower()
-        if low == binary.name.lower():
-            continue
-        if any(low.startswith(prefix) for prefix in WINDOWS_SYSTEM_DLL_PREFIXES):
-            continue
-        names.append(name)
-    return names
-
-
-def _windows_resolve_dll(dll_name: str, search_dirs: list[Path]) -> Path | None:
-    low = dll_name.lower()
-    for sdir in search_dirs:
-        if not sdir.is_dir():
-            continue
-        cand = sdir / dll_name
-        if cand.is_file():
-            return cand.resolve()
-        for entry in sdir.iterdir():
-            if entry.is_file() and entry.name.lower() == low:
-                return entry.resolve()
-    return None
-
-
-def _bundle_windows(artifact: Path, libs_dir: Path, search_dirs: list[Path]) -> list[str]:
-    libs_dir.mkdir(parents=True, exist_ok=True)
-    effective_search_dirs: list[Path] = []
-    seen_dirs: set[Path] = set()
-    for d in [libs_dir, artifact.parent, *search_dirs]:
-        resolved_d = d.resolve() if d.exists() else d
-        if resolved_d not in seen_dirs:
-            seen_dirs.add(resolved_d)
-            effective_search_dirs.append(d)
-
-    copied: set[str] = set()
-    queue: list[Path] = [artifact]
-    visited: set[Path] = set()
-
-    while queue:
-        current = queue.pop(0)
-        current_key = current.resolve() if current.exists() else current
-        if current_key in visited:
-            continue
-        visited.add(current_key)
-
-        for dll_name in _pe_extract_dll_imports(current):
-            resolved = _windows_resolve_dll(dll_name, effective_search_dirs)
-            if resolved is None:
-                continue
-            dest = libs_dir / resolved.name
-            if not dest.exists():
-                shutil.copy2(resolved, dest)
-            copied.add(dest.name)
-            dest_key = dest.resolve()
-            if dest_key not in visited:
-                queue.append(dest)
-
-    return sorted(copied)
-
-
-def verify_self_contained(artifact: Path, libs_dir: Path | None = None) -> dict[str, object]:
-    """Verify that artifact and all bundled runtime libraries have zero external non-OS deps."""
-    targets = [artifact]
-    if libs_dir and libs_dir.is_dir():
-        for p in sorted(libs_dir.iterdir()):
-            if p.is_file() and (p.suffix in (".dylib", ".dll", ".so") or ".so." in p.name):
-                targets.append(p)
-
-    external: list[dict[str, str]] = []
-    inspected: dict[str, list[str]] = {}
-
-    if sys.platform == "darwin":
-        for t in targets:
-            deps = _macos_list_deps(t)
-            inspected[t.name] = deps
-            for dep in deps:
-                if _macos_is_external_dep(dep, t):
-                    external.append({"binary": t.name, "dependency": dep})
-    elif sys.platform.startswith("linux"):
-        for t in targets:
-            deps_pairs = _linux_list_deps(t, clean_env=True)
-            inspected[t.name] = [f"{k} => {v}" for k, v in deps_pairs]
-            for soname, resolved in deps_pairs:
-                if _linux_is_system_lib(soname):
-                    continue
-                if resolved == "not found":
-                    external.append({"binary": t.name, "dependency": soname})
-                elif libs_dir and not str(Path(resolved).resolve()).startswith(
-                    str(libs_dir.resolve())
-                ):
-                    external.append({"binary": t.name, "dependency": resolved})
-    else:
-        available_dlls: set[str] = set()
-        for d in (libs_dir, artifact.parent):
-            if d and d.is_dir():
-                for entry in d.iterdir():
-                    if entry.is_file() and entry.suffix.lower() == ".dll":
-                        available_dlls.add(entry.name.lower())
-        for t in targets:
-            dlls = _pe_extract_dll_imports(t)
-            inspected[t.name] = dlls
-            for dll in dlls:
-                if dll.lower() not in available_dlls:
-                    external.append({"binary": t.name, "dependency": dll})
-
-    return {
-        "ok": len(external) == 0,
-        "artifact": str(artifact),
-        "libs_dir": str(libs_dir) if libs_dir else "",
-        "external_dependencies": external,
-        "inspected": inspected,
-    }
+    )
 
 
 def bundle_artifact(
     artifact: Path,
     libs_dir: Path | None = None,
     extra_search_dirs: list[Path] | None = None,
+    project: str | None = _DEFAULT_PROJECT,
+    lib_names: list[str] | None = None,
+    extra_env_vars: list[str] | None = None,
 ) -> dict[str, object]:
-    """Bundle non-OS native libraries for artifact and verify self-containment."""
-    artifact = artifact.resolve()
-    if not artifact.is_file():
-        raise FileNotFoundError(f"Native artifact not found: {artifact}")
-
-    if libs_dir is None:
-        if sys.platform == "darwin":
-            libs_dir = artifact.parent / ".dylibs"
-        elif sys.platform.startswith("linux"):
-            libs_dir = artifact.parent / "libs"
-        else:
-            libs_dir = artifact.parent
-    libs_dir = libs_dir.resolve()
-
-    search_dirs: list[Path] = list(extra_search_dirs or [])
-    for env_key in (
-        "EZSNMP_NETSNMP_BIN_DIR",
-        "EZSNMP_OPENSSL_BIN_DIR",
-        "DYLD_LIBRARY_PATH",
-        "LD_LIBRARY_PATH",
-    ):
-        raw = os.environ.get(env_key, "")
-        for part in raw.split(os.pathsep):
-            if part and Path(part).is_dir():
-                search_dirs.append(Path(part).resolve())
-    for std_dir in (
-        Path("/opt/homebrew/lib"),
-        Path("/opt/homebrew/opt/net-snmp/lib"),
-        Path("/opt/homebrew/opt/openssl@3/lib"),
-        Path("/usr/local/lib"),
-    ):
-        if std_dir.is_dir():
-            search_dirs.append(std_dir)
-
-    if sys.platform == "win32":
-        win_std_dirs: list[Path] = []
-        vcpkg_root = os.environ.get("VCPKG_ROOT", "").strip()
-        if vcpkg_root:
-            for triplet in ("x64-windows", "arm64-windows", "x86-windows"):
-                win_std_dirs.append(Path(vcpkg_root) / "installed" / triplet / "bin")
-        win_std_dirs.extend(
-            [
-                Path("C:/ezsnmp-netsnmp-dist/x64/bin/release"),
-                Path("C:/ezsnmp-netsnmp-dist/AMD64/bin/release"),
-                Path("C:/ezsnmp-netsnmp-dist/ARM64/bin/release"),
-                Path("C:/ezsnmp-netsnmp-dist/x86/bin/release"),
-                Path("C:/vcpkg/installed/x64-windows/bin"),
-                Path("C:/vcpkg/installed/arm64-windows/bin"),
-                Path("C:/vcpkg/installed/x86-windows/bin"),
-                Path(r"C:\Program Files\OpenSSL\bin"),
-                Path(r"C:\Program Files\OpenSSL-Win64\bin"),
-                Path(r"C:\OpenSSL-Win64\bin"),
-            ]
+    """Bundle non-OS native libraries for artifact using ezsnmp_data_logger defaults."""
+    return dict(
+        _canonical.bundle_artifact(
+            artifact,
+            libs_dir=libs_dir,
+            extra_search_dirs=extra_search_dirs,
+            project=project,
+            lib_names=lib_names,
+            extra_env_vars=extra_env_vars,
         )
-        for std_dir in win_std_dirs:
-            if std_dir.is_dir():
-                search_dirs.append(std_dir.resolve())
-
-    deduped_search_dirs: list[Path] = []
-    seen_search: set[Path] = set()
-    for d in search_dirs:
-        key = d.resolve() if d.exists() else d
-        if key not in seen_search:
-            seen_search.add(key)
-            deduped_search_dirs.append(d)
-    search_dirs = deduped_search_dirs
-
-    if sys.platform == "darwin":
-        bundled = _bundle_macos(artifact, libs_dir, search_dirs)
-    elif sys.platform.startswith("linux"):
-        bundled = _bundle_linux(artifact, libs_dir)
-    else:
-        bundled = _bundle_windows(artifact, libs_dir, search_dirs)
-
-    report = verify_self_contained(artifact, libs_dir)
-    report["bundled_libraries"] = bundled
-    return report
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Bundle and verify self-contained native libraries for SWIG packages."
-    )
-    parser.add_argument("artifact", help="Path to compiled native binary (.so/.dylib/.dll/.node)")
-    parser.add_argument("--libs-dir", default="", help="Directory to store bundled shared libs")
-    parser.add_argument(
-        "--search-dir",
-        action="append",
-        default=[],
-        help="Additional directory to search for runtime libraries",
-    )
-    parser.add_argument(
-        "--verify-only",
-        action="store_true",
-        help="Only verify self-containment without modifying files",
-    )
-    parser.add_argument("--json", action="store_true", help="Output JSON report")
-    args = parser.parse_args(argv)
+    """CLI entrypoint delegating to shared-workflows/scripts/bundle_native_package.py."""
+    return int(_canonical.main(argv, default_project=_DEFAULT_PROJECT))
 
-    artifact = Path(args.artifact).resolve()
-    libs_dir = Path(args.libs_dir).resolve() if args.libs_dir else None
-    extra_dirs = [Path(p).resolve() for p in args.search_dir]
 
-    if args.verify_only:
-        report = verify_self_contained(artifact, libs_dir)
-    else:
-        report = bundle_artifact(artifact, libs_dir=libs_dir, extra_search_dirs=extra_dirs)
-
-    if args.json:
-        print(json.dumps(report, indent=2))
-    else:
-        status = "SELF-CONTAINED" if report["ok"] else "EXTERNAL-DEPS-FOUND"
-        print(f"[{status}] {artifact}")
-        for b in report.get("bundled_libraries", []):
-            print(f"  bundled: {b}")
-        for ext in report.get("external_dependencies", []):
-            print(f"  EXTERNAL: {ext['binary']} -> {ext['dependency']}", file=sys.stderr)
-
-    return 0 if report["ok"] else 1
+def __getattr__(name: str) -> Any:
+    return getattr(_canonical, name)
 
 
 if __name__ == "__main__":

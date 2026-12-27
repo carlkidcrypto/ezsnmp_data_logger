@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
-"""Generate SWIG 4.x C++17 bindings for ezsnmp_data_logger across the 4 supported languages."""
+"""Thin shim delegating SWIG 4.x binding generation to carlkidcrypto/shared-workflows."""
 
 from __future__ import annotations
 
-import argparse
-import json
+import importlib.util
 import shutil
 import subprocess
 import sys
+import tempfile
+import urllib.request
 from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+_SHARED_WORKFLOWS_SHA = "e81b0e5715f292f1345242a415aa4da1e4a95899"
+_SCRIPT_NAME = "generate_swig_bindings.py"
+_RAW_URL = (
+    f"https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/"
+    f"{_SHARED_WORKFLOWS_SHA}/scripts/{_SCRIPT_NAME}"
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INTERFACE_FILE = REPO_ROOT / "interface" / "ezsnmp_data_logger.i"
 INCLUDE_DIR = REPO_ROOT / "include"
 
-# Supported SWIG 4.x target languages for ezsnmp_data_logger:
-# python, javascript (Node.js N-API), csharp (.NET P/Invoke), and go (cgo).
 SWIG_LANGUAGE_TARGETS: dict[str, list[str]] = {
     "python": ["-python"],
     "javascript": ["-javascript", "-napi"],
@@ -24,126 +32,104 @@ SWIG_LANGUAGE_TARGETS: dict[str, list[str]] = {
 }
 
 
+def _resolve_canonical_script() -> Path:
+    local = REPO_ROOT.parent / "shared-workflows" / "scripts" / _SCRIPT_NAME
+    if local.is_file():
+        return local
+    cache_dir = (
+        Path(tempfile.gettempdir()) / "carlkidcrypto-shared-workflows" / _SHARED_WORKFLOWS_SHA
+    )
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cached = cache_dir / _SCRIPT_NAME
+    if cached.is_file() and cached.stat().st_size > 0:
+        return cached
+    tmp = cache_dir / f".{_SCRIPT_NAME}.tmp"
+    curl_bin = shutil.which("curl")
+    if curl_bin:
+        res = subprocess.run(
+            [
+                curl_bin,
+                "--proto",
+                "=https",
+                "-fsSL",
+                "--retry",
+                "3",
+                "--retry-delay",
+                "2",
+                "-o",
+                str(tmp),
+                _RAW_URL,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and tmp.is_file() and tmp.stat().st_size > 0:
+            tmp.replace(cached)
+            return cached
+    with urllib.request.urlopen(_RAW_URL, timeout=60) as resp:
+        tmp.write_bytes(resp.read())
+    tmp.replace(cached)
+    return cached
+
+
+def _load_canonical() -> ModuleType:
+    mod_name = "_shared_workflows_generate_swig_bindings"
+    if mod_name in sys.modules:
+        return sys.modules[mod_name]
+    script_path = _resolve_canonical_script()
+    spec = importlib.util.spec_from_file_location(mod_name, script_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load canonical script: {script_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_canonical = _load_canonical()
+DEFAULT_CONFIG = _canonical.SwigGenerationConfig(
+    interface_file=INTERFACE_FILE,
+    include_dirs=(INCLUDE_DIR,),
+    cpp_std="c++17",
+    csharp_namespace="EzSnmpDataLogger",
+)
+
+
 def generate_for_language(
     swig_bin: str,
     lang: str,
     out_root: Path,
 ) -> dict[str, object]:
-    """Invoke SWIG for a single target language and return structured metadata."""
-    if lang not in SWIG_LANGUAGE_TARGETS:
-        raise ValueError(
-            f"Unsupported SWIG target language: {lang}. "
-            f"Supported targets: {', '.join(SWIG_LANGUAGE_TARGETS)}"
-        )
-
-    lang_dir = out_root / lang
-    if lang_dir.exists():
-        shutil.rmtree(lang_dir)
-    lang_dir.mkdir(parents=True, exist_ok=True)
-
-    wrap_file = lang_dir / "ezsnmp_data_logger_wrap.cxx"
-
-    cmd = [
-        swig_bin,
-        "-c++",
-        "-std=c++17",
-        *SWIG_LANGUAGE_TARGETS[lang],
-        f"-I{INCLUDE_DIR}",
-        f"-I{INTERFACE_FILE.parent}",
-        "-outdir",
-        str(lang_dir),
-        "-o",
-        str(wrap_file),
-        str(INTERFACE_FILE),
-    ]
-
-    proc = subprocess.run(cmd, cwd=lang_dir, capture_output=True, text=True, check=False)
-    generated_files = sorted(
-        str(p.relative_to(lang_dir)) for p in lang_dir.rglob("*") if p.is_file()
-    )
-    return {
-        "language": lang,
-        "ok": proc.returncode == 0 and wrap_file.exists(),
-        "returncode": proc.returncode,
-        "command": cmd,
-        "output_dir": str(lang_dir),
-        "generated_files": generated_files,
-        "stdout": proc.stdout,
-        "stderr": proc.stderr,
-    }
+    """Invoke SWIG for a single target language using ezsnmp_data_logger defaults."""
+    return dict(_canonical.generate_for_language(swig_bin, lang, out_root, DEFAULT_CONFIG))
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=(
-            "Generate C++17 SWIG bindings for ezsnmp_data_logger "
-            "(python, javascript, csharp, go)."
-        )
-    )
-    parser.add_argument(
-        "--languages",
-        nargs="+",
-        default=["all"],
-        help="Target languages to generate (python, javascript, csharp, go), or 'all'.",
-    )
-    parser.add_argument(
-        "--output-dir",
-        "--out-dir",
-        dest="output_dir",
-        default=str(REPO_ROOT / "build" / "swig_generated"),
-        help="Directory where per-language SWIG outputs are written.",
-    )
-    parser.add_argument(
-        "--swig",
-        default=shutil.which("swig") or "swig",
-        help="Path to swig executable.",
-    )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Emit structured JSON summary.",
-    )
-    args = parser.parse_args(argv)
+    """CLI entrypoint delegating to shared-workflows/scripts/generate_swig_bindings.py."""
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    forwarded: list[str] = []
+    if not any(a == "--interface" or a.startswith("--interface=") for a in raw_args):
+        forwarded.extend(["--interface", str(INTERFACE_FILE)])
+    if not any(a == "--include-dir" or a.startswith("--include-dir=") for a in raw_args):
+        forwarded.extend(["--include-dir", str(INCLUDE_DIR)])
+    if not any(a == "--cpp-std" or a.startswith("--cpp-std=") for a in raw_args):
+        forwarded.extend(["--cpp-std", "c++17"])
+    if not any(a == "--csharp-namespace" or a.startswith("--csharp-namespace=") for a in raw_args):
+        forwarded.extend(["--csharp-namespace", "EzSnmpDataLogger"])
+    if not any(
+        a in ("--output-dir", "--out-dir")
+        or a.startswith("--output-dir=")
+        or a.startswith("--out-dir=")
+        for a in raw_args
+    ):
+        forwarded.extend(["--output-dir", str(REPO_ROOT / "build" / "swig_generated")])
+    forwarded.extend(raw_args)
+    return int(_canonical.main(forwarded))
 
-    selected = (
-        list(SWIG_LANGUAGE_TARGETS.keys())
-        if "all" in args.languages
-        else [lang.strip() for lang in args.languages]
-    )
 
-    out_root = Path(args.output_dir).resolve()
-    results = []
-    failures = 0
-
-    for lang in selected:
-        res = generate_for_language(args.swig, lang, out_root)
-        results.append(res)
-        if not res["ok"]:
-            failures += 1
-
-    if args.json:
-        print(
-            json.dumps(
-                {
-                    "ok": failures == 0,
-                    "total": len(results),
-                    "succeeded": len(results) - failures,
-                    "failed": failures,
-                    "results": results,
-                },
-                indent=2,
-            )
-        )
-    else:
-        for res in results:
-            status = "OK" if res["ok"] else "FAIL"
-            print(
-                f"[{status}] {res['language']:12s} -> {len(res['generated_files'])} file(s) in {res['output_dir']}"
-            )
-            if not res["ok"] and res["stderr"]:
-                print(f"  stderr: {res['stderr'].strip()}", file=sys.stderr)
-
-    return 0 if failures == 0 else 1
+def __getattr__(name: str) -> Any:
+    return getattr(_canonical, name)
 
 
 if __name__ == "__main__":
