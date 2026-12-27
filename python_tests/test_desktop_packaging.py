@@ -185,19 +185,30 @@ def test_desktop_distribution_workflow_configuration() -> None:
     assert "types: [created, published]" in content
     assert "pull_request:" in content
     assert "workflow_dispatch:" in content
-    assert (
-        "tj-actions/changed-files" in content
-        or "carlkidcrypto/shared-workflows/actions/check-source-changes" in content
-    )
-    assert "carlkidcrypto/os-specific-runner" in content
-    assert "package-desktop-apps:" in content
-    assert "ubuntu-latest" in content
-    assert "macos-latest" in content
-    assert "windows-latest" in content
-    assert "dist/*.deb" in content
-    assert "dist/*.rpm" in content
-    assert "dist/*.tar.gz" in content
-    assert "gh release upload" in content
+    if "reusable_desktop_publish.yml" in content:
+        assert (
+            "carlkidcrypto/shared-workflows/.github/workflows/reusable_desktop_publish.yml"
+            in content
+        )
+        assert "changed-files:" in content
+        assert "linux-build-command:" in content
+        assert "macos-build-command:" in content
+        assert "windows-build-command:" in content
+        assert "publish-release: true" in content
+    else:
+        assert (
+            "tj-actions/changed-files" in content
+            or "carlkidcrypto/shared-workflows/actions/check-source-changes" in content
+        )
+        assert "carlkidcrypto/os-specific-runner" in content
+        assert "package-desktop-apps:" in content
+        assert "ubuntu-latest" in content
+        assert "macos-latest" in content
+        assert "windows-latest" in content
+        assert "dist/*.deb" in content
+        assert "dist/*.rpm" in content
+        assert "dist/*.tar.gz" in content
+        assert "gh release upload" in content
     assert "$ErrorActionPreference = 'Stop'" in content
     assert "pip install --upgrade" in content
     assert "C:\\Windows\\System32;C:\\Windows" in content
@@ -377,7 +388,16 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
     wf_text = (
         REPO_ROOT / ".github" / "workflows" / "build_and_publish_desktop_apps.yml"
     ).read_text(encoding="utf-8")
-    assert "dist/*.msix" in wf_text
-    assert "all-desktop-dist/*.msix" in wf_text
+    if "reusable_desktop_publish.yml" in wf_text:
+        assert (
+            "carlkidcrypto/shared-workflows/.github/workflows/reusable_desktop_publish.yml"
+            in wf_text
+        )
+        assert "msix-identity-name:" in wf_text
+        assert "msix-publisher:" in wf_text
+        assert "msix-publisher-display-name:" in wf_text
+    else:
+        assert "dist/*.msix" in wf_text
+        assert "all-desktop-dist/*.msix" in wf_text
     assert "MSIX_IDENTITY_NAME" in wf_text
     assert "MSIX_PUBLISHER" in wf_text
