@@ -12,8 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_OUT_DIR = REPO_ROOT / "third_party" / "sqlite3"
+DEFAULT_OUT_DIR = Path.cwd() / "third_party" / "sqlite3"
 
 SQLITE_VERSION = "3.49.1"
 SQLITE_URL = "https://www.sqlite.org/2025/sqlite-amalgamation-3490100.zip"
@@ -56,8 +55,11 @@ def _download_archive(url: str, dest: Path) -> None:
         dest.write_bytes(resp.read())
 
 
-def ensure_sqlite3_amalgamation(out_dir: Path = DEFAULT_OUT_DIR, force: bool = False) -> Path:
-    """Ensure verified sqlite3.c and sqlite3.h exist in out_dir and return out_dir."""
+def ensure_sqlite3_amalgamation(
+    out_dir: Path = DEFAULT_OUT_DIR,
+    force: bool = False,
+) -> Path:
+    """Ensure verified sqlite3.c and sqlite3.h exist in *out_dir* and return *out_dir*."""
     c_file = out_dir / "sqlite3.c"
     h_file = out_dir / "sqlite3.h"
     stamp = out_dir / ".sqlite_version"
@@ -72,7 +74,7 @@ def ensure_sqlite3_amalgamation(out_dir: Path = DEFAULT_OUT_DIR, force: bool = F
         return out_dir
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="ezsnmp-dl-sqlite-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="sqlite3-amalgamation-") as tmp:
         archive_path = Path(tmp) / "sqlite-amalgamation.zip"
         _download_archive(SQLITE_URL, archive_path)
         actual_sha = _sha256_file(archive_path)
@@ -91,6 +93,7 @@ def ensure_sqlite3_amalgamation(out_dir: Path = DEFAULT_OUT_DIR, force: bool = F
 
 
 def main(argv: list[str] | None = None) -> int:
+    """CLI entry point."""
     parser = argparse.ArgumentParser(
         description="Provision SHA-256-verified SQLite3 C amalgamation for self-contained builds."
     )

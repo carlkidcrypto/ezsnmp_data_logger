@@ -31,7 +31,7 @@ def _current_rid() -> str:
 
 
 def main() -> int:
-    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation()
+    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(REPO_ROOT / "third_party" / "sqlite3")
     prepare_ezsnmp_source.ensure_ezsnmp_source()
     rc = generate_swig_bindings.main(
         ["--languages", "csharp", "--output-dir", str(CSHARP_DIR / "generated")]
