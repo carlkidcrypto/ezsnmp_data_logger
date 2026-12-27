@@ -29,212 +29,142 @@ permissions:
   contents: read
 
 jobs:
-  verify-syntax:
+  python-and-gui-tests:
     permissions:
       contents: read
-    uses: ./.github/workflows/verify_syntax.yml
-
-  check-source-changes:
-    needs: verify-syntax
-    runs-on: ubuntu-latest
-    outputs:
-      run_job: ${{ steps.changed-files.outputs.any_changed }}
-    steps:
-      - name: Checkout Sourcecode
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check for changes in Python source and test code
-        id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@e81b0e5715f292f1345242a415aa4da1e4a95899
-        with:
-          files: |
-            codecov.yml
-            include/**
-            src/**
-            interface/**
-            ezsnmp_data_logger/**
-            python_tests/**
-            configs/**
-            tools/**
-            tools/prepare_linux_netsnmp.sh
-            tools/prepare_macos_netsnmp.sh
-            pyproject.toml
-            setup.py
-            requirements.txt
-            .github/comment-valgrind-template.md
-            .github/workflows/tests_python.yml
-
-  python-and-gui-tests:
-    needs: [verify-syntax, check-source-changes]
-    if: needs.check-source-changes.outputs.run_job == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-    steps:
-      - name: Checkout ezsnmp_data_logger (with ezsnmp submodule)
-        uses: actions/checkout@v7
-        with:
-          submodules: recursive
-
-      - name: Cache compiled Net-SNMP for Windows
-        if: runner.os == 'Windows'
-        uses: actions/cache@v6
-        with:
-          path: C:\ezsnmp-netsnmp-dist
-          key: ${{ runner.os }}-netsnmp-5.10.pre2-x64-902d603b
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Provision embedded SQLite3 amalgamation
-        run: python tools/prepare_sqlite3_amalgamation.py
-
-      - name: Install system dependencies
-        uses: carlkidcrypto/os-specific-runner@a1c2826bec47cd09d54cd4991735843fb9ce3d74 # v2026.12.10-beta.0
-        with:
-          linux: |
-            sudo apt-get update
-            sudo apt-get install -y build-essential swig pkg-config patchelf \
-              libssl-dev python3-tk curl perl valgrind
-            sudo bash ./tools/prepare_linux_netsnmp.sh
-          macos: |
-            brew install swig pkg-config openssl@3
-            sudo bash ./tools/prepare_macos_netsnmp.sh
-          windows: |
-            choco install swig -y
-
-      - name: Prepare Net-SNMP for Windows
-        if: runner.os == 'Windows'
-        uses: carlkidcrypto/shared-workflows/actions/prepare-windows-netsnmp@e81b0e5715f292f1345242a415aa4da1e4a95899
-        with:
-          net-snmp-version: "5.10.pre2"
-          net-snmp-sha256: "7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc"
-          arch: x64
-
-      - name: Build self-contained extension & run pytest
-        uses: carlkidcrypto/os-specific-runner@a1c2826bec47cd09d54cd4991735843fb9ce3d74 # v2026.12.10-beta.0
-        with:
-          linux: |
-            export PATH="/usr/local/bin:${PATH}"
-            export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}"
-            export LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}"
-            python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
-            python setup.py build_ext --inplace
-            curl --proto '=https' --proto-redir '=https' -fsSL \
-              https://raw.githubusercontent.com/python/cpython/main/Misc/valgrind-python.supp \
-              -o valgrind-python.supp
-            VALGRIND=(
-              'valgrind'
-              '--tool=memcheck'
-              '--leak-check=full'
-              '--show-leak-kinds=definite,indirect,possible'
-              '--suppressions=./valgrind-python.supp'
-              "--log-file=./valgrind_${{ matrix.os }}_${{ matrix.python-version }}.out"
-              '--error-exitcode=0'
-            )
-            PYTHONMALLOC=malloc "${VALGRIND[@]}" python -m pytest -v \
-              -o junit_family=legacy \
-              --cov=ezsnmp_data_logger --cov-report=xml:coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml \
-              --junitxml=test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml \
-              --cov-report=term | tee test-outputs_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            TEST_EXIT_CODE=${PIPESTATUS[0]}
-            if [ -f .coverage ]; then python -m coverage report > pytest-coverage_${{ matrix.os }}_${{ matrix.python-version }}.txt || true; fi
-            exit $TEST_EXIT_CODE
-          macos: |
-            export PATH="/usr/local/bin:${PATH}"
-            export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig:${PKG_CONFIG_PATH}"
-            export DYLD_LIBRARY_PATH="/usr/local/lib:${DYLD_LIBRARY_PATH}"
-            python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
-            python setup.py build_ext --inplace
-            python -m pytest -v \
-              -o junit_family=legacy \
-              --cov=ezsnmp_data_logger --cov-report=xml:coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml \
-              --junitxml=test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml \
-              --cov-report=term | tee test-outputs_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            TEST_EXIT_CODE=${PIPESTATUS[0]}
-            if [ -f .coverage ]; then python -m coverage report > pytest-coverage_${{ matrix.os }}_${{ matrix.python-version }}.txt || true; fi
-            exit $TEST_EXIT_CODE
-          windows: |
-            python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
-            $env:PATH = "C:\ezsnmp-netsnmp-dist\x64\bin\release;" + $env:PATH
-            if (Test-Path "C:\ezsnmp-netsnmp-dist\x64\bin\release\netsnmp.dll") {
-              Copy-Item "C:\ezsnmp-netsnmp-dist\x64\bin\release\*.dll" ezsnmp_data_logger/ -Force
-            }
-            if ($env:EZSNMP_OPENSSL_BIN_DIR -and (Test-Path $env:EZSNMP_OPENSSL_BIN_DIR)) {
-              Copy-Item "$env:EZSNMP_OPENSSL_BIN_DIR\*.dll" ezsnmp_data_logger/ -Force
-            } elseif (Test-Path "C:\Program Files\OpenSSL\bin") {
-              Copy-Item "C:\Program Files\OpenSSL\bin\*.dll" ezsnmp_data_logger/ -Force
-            } elseif (Test-Path "C:\Program Files\OpenSSL-Win64\bin") {
-              Copy-Item "C:\Program Files\OpenSSL-Win64\bin\*.dll" ezsnmp_data_logger/ -Force
-            }
-            python setup.py build_ext --inplace
-            python -m pytest -v `
-              -o junit_family=legacy `
-              --cov=ezsnmp_data_logger --cov-report=xml:coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml `
-              --junitxml=test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml `
-              --cov-report=term | Tee-Object -FilePath test-outputs_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            $testExitCode = $LASTEXITCODE
-            if (Test-Path .coverage) {
-              python -m coverage report | Out-File -Encoding utf8 pytest-coverage_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            }
-            if ($testExitCode -ne 0) { exit $testExitCode }
-
-      - name: Upload Test Results Artifacts
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: pytest-results_${{ matrix.os }}_${{ matrix.python-version }}
-          path: |
-            test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml
-            test-outputs_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            pytest-coverage_${{ matrix.os }}_${{ matrix.python-version }}.txt
-            coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml
-
-      - name: Upload Valgrind Reports
-        if: always() && matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: valgrind-report_${{ matrix.os }}_${{ matrix.python-version }}
-          path: ./valgrind_${{ matrix.os }}_${{ matrix.python-version }}.out
-          if-no-files-found: warn
-
-      - name: Upload coverage to Codecov
-        if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@e81b0e5715f292f1345242a415aa4da1e4a95899
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage_${{ matrix.os }}_${{ matrix.python-version }}.xml
-          flags: python
-          fail-ci-if-error: false
-
-      - name: Upload test results to Codecov
-        if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@e81b0e5715f292f1345242a415aa4da1e4a95899
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./test-results_${{ matrix.os }}_${{ matrix.python-version }}.xml
-          flags: python
-          report-type: test_results
-          fail-ci-if-error: false
-
-      - name: Upload JavaScript Bundle Analysis to Codecov
-        if: always() && runner.os == 'Linux' && matrix.python-version == '3.13'
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        run: |
-          npx --yes @codecov/bundle-analyzer ezsnmp_data_logger/gui/static --bundle-name=ezsnmp-web-gui --upload-token="${CODECOV_TOKEN}" || true
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_python.yml@c83da3813c87735f548869f407601532e74ae007
+    with:
+      os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      python-versions: '["3.11", "3.12", "3.13", "3.14", "3.15"]'
+      checkout-submodules: 'recursive'
+      run-verify-syntax: true
+      check-changes: true
+      changed-files-patterns: |
+        codecov.yml
+        include/**
+        src/**
+        interface/**
+        ezsnmp_data_logger/**
+        python_tests/**
+        configs/**
+        tools/**
+        tools/prepare_linux_netsnmp.sh
+        tools/prepare_macos_netsnmp.sh
+        pyproject.toml
+        setup.py
+        requirements.txt
+        .github/comment-valgrind-template.md
+        .github/workflows/tests_python.yml
+      prepare-windows-netsnmp: true
+      net-snmp-version: '5.10.pre2'
+      net-snmp-sha256: '7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc'
+      setup-linux: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential swig pkg-config patchelf \
+          libssl-dev python3-tk curl perl valgrind
+        sudo bash ./tools/prepare_linux_netsnmp.sh
+      setup-macos: |
+        brew install swig pkg-config openssl@3
+        sudo bash ./tools/prepare_macos_netsnmp.sh
+      setup-windows: |
+        choco install swig -y
+      setup-cmd: 'python tools/prepare_sqlite3_amalgamation.py'
+      requirements-file: ''
+      install-cmd: 'true'
+      test-linux: |
+        export PATH="/usr/local/bin:${PATH}"
+        export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}"
+        export LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}"
+        python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
+        python setup.py build_ext --inplace
+        curl --proto '=https' --proto-redir '=https' -fsSL \
+          https://raw.githubusercontent.com/python/cpython/main/Misc/valgrind-python.supp \
+          -o valgrind-python.supp
+        VALGRIND=(
+          'valgrind'
+          '--tool=memcheck'
+          '--leak-check=full'
+          '--show-leak-kinds=definite,indirect,possible'
+          '--suppressions=./valgrind-python.supp'
+          "--log-file=./valgrind_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.out"
+          '--error-exitcode=0'
+        )
+        PYTHONMALLOC=malloc "${VALGRIND[@]}" python -m pytest -v \
+          -o junit_family=legacy \
+          --cov=ezsnmp_data_logger --cov-report=xml:coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml \
+          --junitxml=test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml \
+          --cov-report=term | tee test-outputs_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.txt
+        TEST_EXIT_CODE=${PIPESTATUS[0]}
+        if [ -f .coverage ]; then python -m coverage report > pytest-coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.txt || true; fi
+        if [ -f "coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" ]; then cp "coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" coverage.xml; fi
+        if [ -f "test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" ]; then cp "test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" test-results.xml; fi
+        exit $TEST_EXIT_CODE
+      test-macos: |
+        export PATH="/usr/local/bin:${PATH}"
+        export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:$(brew --prefix openssl@3)/lib/pkgconfig:${PKG_CONFIG_PATH}"
+        export DYLD_LIBRARY_PATH="/usr/local/lib:${DYLD_LIBRARY_PATH}"
+        python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
+        python setup.py build_ext --inplace
+        python -m pytest -v \
+          -o junit_family=legacy \
+          --cov=ezsnmp_data_logger --cov-report=xml:coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml \
+          --junitxml=test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml \
+          --cov-report=term | tee test-outputs_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.txt
+        TEST_EXIT_CODE=${PIPESTATUS[0]}
+        if [ -f .coverage ]; then python -m coverage report > pytest-coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.txt || true; fi
+        if [ -f "coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" ]; then cp "coverage_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" coverage.xml; fi
+        if [ -f "test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" ]; then cp "test-results_${MATRIX_OS}_${MATRIX_PYTHON_VERSION}.xml" test-results.xml; fi
+        exit $TEST_EXIT_CODE
+      test-windows: |
+        python -m pip install --upgrade pip setuptools wheel pytest pytest-cov "ezsnmp>=2026.12.19"
+        $env:PATH = "C:\ezsnmp-netsnmp-dist\x64\bin\release;" + $env:PATH
+        if (Test-Path "C:\ezsnmp-netsnmp-dist\x64\bin\release\netsnmp.dll") {
+          Copy-Item "C:\ezsnmp-netsnmp-dist\x64\bin\release\*.dll" ezsnmp_data_logger/ -Force
+        }
+        if ($env:EZSNMP_OPENSSL_BIN_DIR -and (Test-Path $env:EZSNMP_OPENSSL_BIN_DIR)) {
+          Copy-Item "$env:EZSNMP_OPENSSL_BIN_DIR\*.dll" ezsnmp_data_logger/ -Force
+        } elseif (Test-Path "C:\Program Files\OpenSSL\bin") {
+          Copy-Item "C:\Program Files\OpenSSL\bin\*.dll" ezsnmp_data_logger/ -Force
+        } elseif (Test-Path "C:\Program Files\OpenSSL-Win64\bin") {
+          Copy-Item "C:\Program Files\OpenSSL-Win64\bin\*.dll" ezsnmp_data_logger/ -Force
+        }
+        python setup.py build_ext --inplace
+        $covXml = "coverage_$($env:MATRIX_OS)_$($env:MATRIX_PYTHON_VERSION).xml"
+        $junitXml = "test-results_$($env:MATRIX_OS)_$($env:MATRIX_PYTHON_VERSION).xml"
+        $outTxt = "test-outputs_$($env:MATRIX_OS)_$($env:MATRIX_PYTHON_VERSION).txt"
+        $covTxt = "pytest-coverage_$($env:MATRIX_OS)_$($env:MATRIX_PYTHON_VERSION).txt"
+        python -m pytest -v `
+          -o junit_family=legacy `
+          --cov=ezsnmp_data_logger "--cov-report=xml:$covXml" `
+          "--junitxml=$junitXml" `
+          --cov-report=term | Tee-Object -FilePath $outTxt
+        $testExitCode = $LASTEXITCODE
+        if (Test-Path .coverage) {
+          python -m coverage report | Out-File -Encoding utf8 $covTxt
+        }
+        if (Test-Path $covXml) { Copy-Item $covXml coverage.xml -Force }
+        if (Test-Path $junitXml) { Copy-Item $junitXml test-results.xml -Force }
+        if ($testExitCode -ne 0) { exit $testExitCode }
+      upload-codecov: true
+      upload-test-results: true
+      codecov-flags: python
+      codecov-always: true
+      bundle-analyzer-dir: 'ezsnmp_data_logger/gui/static'
+      bundle-analyzer-name: 'ezsnmp-web-gui'
+      upload-artifacts: true
+      test-artifact-paths: |
+        test-results_*.xml
+        test-outputs_*.txt
+        pytest-coverage_*.txt
+        coverage_*.xml
+      valgrind-artifact-files: './valgrind_*.out'
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   comment-pytest-coverage-report:
     runs-on: ubuntu-latest
     needs: python-and-gui-tests
-    if: always() && needs.python-and-gui-tests.result != 'skipped'
+    if: always() && needs.python-and-gui-tests.result != 'skipped' && needs.python-and-gui-tests.outputs.tests-ran == 'true'
     permissions:
       pull-requests: write # This is needed to create/update PR comments
       contents: write # Needed for commit comments when workflow runs on push
@@ -416,7 +346,7 @@ jobs:
   comment-valgrind:
     runs-on: ubuntu-latest
     needs: python-and-gui-tests
-    if: always() && (!cancelled()) && needs.python-and-gui-tests.result != 'skipped' && needs.python-and-gui-tests.result != 'cancelled'
+    if: always() && (!cancelled()) && needs.python-and-gui-tests.result != 'skipped' && needs.python-and-gui-tests.result != 'cancelled' && needs.python-and-gui-tests.outputs.tests-ran == 'true'
     permissions:
       contents: write
       pull-requests: write
