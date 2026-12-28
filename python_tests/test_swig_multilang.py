@@ -109,6 +109,13 @@ def test_smart_workflow_triggers_and_runners() -> None:
                 in wf_content
             )
             continue
+        if "reusable_tests_python.yml" in wf_content:
+            assert (
+                "carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_python.yml"
+                in wf_content
+            )
+            assert "changed-files-patterns:" in wf_content
+            continue
         assert (
             "tj-actions/changed-files" in wf_content
             or "carlkidcrypto/shared-workflows/actions/check-source-changes" in wf_content
@@ -129,6 +136,7 @@ def test_smart_workflow_triggers_and_runners() -> None:
         wf_content = wf_path.read_text(encoding="utf-8")
         assert (
             "carlkidcrypto/os-specific-runner" in wf_content
+            or "reusable_tests_python.yml" in wf_content
             or "reusable_tests_cpp_native.yml" in wf_content
             or "reusable_swig_multilang.yml" in wf_content
             or "reusable_nuget_publish.yml" in wf_content
@@ -178,9 +186,10 @@ def test_codecov_configuration() -> None:
     assert (
         "codecov/codecov-action" in python_wf
         or "carlkidcrypto/shared-workflows/actions/upload-codecov" in python_wf
+        or "reusable_tests_python.yml" in python_wf
     )
     assert "CODECOV_TOKEN" in python_wf
-    assert "flags: python" in python_wf
+    assert "flags: python" in python_wf or "codecov-flags: python" in python_wf
 
     cpp_wf = (workflows_dir / "tests_cpp_native.yml").read_text(encoding="utf-8")
     assert "codecov/codecov-action" in cpp_wf or "reusable_tests_cpp_native.yml" in cpp_wf
@@ -319,7 +328,7 @@ def test_pytest_and_cpp_test_commenting_configuration():
     assert "Pytest Coverage Report - Homebrew" in tests_python
     assert "<!-- pytest-coverage-native -->" in tests_python
     assert "<!-- pytest-coverage-homebrew -->" in tests_python
-    assert "upload-artifact" in tests_python
+    assert "upload-artifact" in tests_python or "reusable_tests_python.yml" in tests_python
     assert "download-artifact" in tests_python
 
     # Verify tests_cpp_native.yml has C++ Test Results comment job
