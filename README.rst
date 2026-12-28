@@ -339,3 +339,10 @@ License
 -------
 
 EzSnmp Data Logger is released under the **MIT** license. Please see `LICENSE <LICENSE>`__ for details.
+
+Star History
+------------
+
+.. image:: https://api.star-history.com/chart?repos=carlkidcrypto/ezsnmp_data_logger&type=date&legend=bottom-right
+   :alt: Star History Chart
+   :target: https://www.star-history.com/?repos=carlkidcrypto%2Fezsnmp_data_logger&type=date&legend=bottom-right
