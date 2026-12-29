@@ -149,7 +149,7 @@ macOS (Apple Silicon & Intel)
 .. code-block:: bash
 
    python3 -m pip install --upgrade pip
-   python3 -m pip install "ezsnmp-data-logger>=2026.12.20"
+   python3 -m pip install "ezsnmp-data-logger>=2026.12.29a0"
 
    # Install native macOS Application Launcher in ~/Applications with Retina icon:
    ezsnmp-data-logger-gui --install-launcher
@@ -160,7 +160,7 @@ Windows (Windows 10 / 11 / Server)
 .. code-block:: powershell
 
    py -m pip install --upgrade pip
-   py -m pip install "ezsnmp-data-logger>=2026.12.20"
+   py -m pip install "ezsnmp-data-logger>=2026.12.29a0"
 
    # Install Windows desktop launcher shortcut with custom icon:
    ezsnmp-data-logger-gui --install-launcher
@@ -171,7 +171,7 @@ Linux (Ubuntu, Debian, Fedora, RHEL, Arch, Alpine)
 .. code-block:: bash
 
    python3 -m pip install --upgrade pip
-   python3 -m pip install "ezsnmp-data-logger>=2026.12.20"
+   python3 -m pip install "ezsnmp-data-logger>=2026.12.29a0"
 
    # Install desktop launcher (.desktop) in ~/.local/share/applications/:
    ezsnmp-data-logger-gui --install-launcher
