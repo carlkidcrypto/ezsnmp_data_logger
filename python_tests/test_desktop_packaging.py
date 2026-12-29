@@ -348,7 +348,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
     import xml.etree.ElementTree as ET
     from tools.package_desktop_app import build_msix_package, format_msix_version
 
-    assert format_msix_version("2026.12.29a0") == "2026.12.29a0.0"
+    assert format_msix_version("2026.12.29a0") == "2026.12.29.0"
     assert format_msix_version("2026.12.10.1") == "2026.12.10.0"
     assert format_msix_version("2026.12.7a0") == "2026.12.7.0"
     assert format_msix_version("2026.11") == "2026.11.0.0"
@@ -359,7 +359,7 @@ def test_format_msix_version_and_manifest_template(tmp_path: Path) -> None:
         identity_name="carlkidcrypto.EzSnmpDataLogger",
         publisher="CN=carlkidcrypto",
         publisher_display_name="carlkidcrypto",
-        version="2026.12.29a0.0",
+        version="2026.12.29.0",
         arch="x64",
     )
     root = ET.fromstring(rendered)
