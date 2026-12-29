@@ -180,7 +180,7 @@ jobs:
 
       - name: Pytest coverage comment - Native
         id: pytest-coverage-native
-        uses: MishaKav/pytest-coverage-comment@4cfb48edc8f875ac019afdcfd97c48d78ad2b723 # v1.13.1
+        uses: MishaKav/pytest-coverage-comment@d53394554e0efd725797e51f94621a8fddac72ad # v1.13.2
         with:
           title: Pytest Coverage Report - Native
           unique-id-for-comment: native-tests
@@ -237,7 +237,7 @@ jobs:
 
       - name: Post collapsible pytest coverage comment (PR) - Native
         if: github.event_name == 'pull_request'
-        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
+        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           comment-id: ${{ steps.find-native-comment.outputs.comment-id }}
@@ -265,7 +265,7 @@ jobs:
 
       - name: Pytest coverage comment - Homebrew
         id: pytest-coverage-homebrew
-        uses: MishaKav/pytest-coverage-comment@4cfb48edc8f875ac019afdcfd97c48d78ad2b723 # v1.13.1
+        uses: MishaKav/pytest-coverage-comment@d53394554e0efd725797e51f94621a8fddac72ad # v1.13.2
         with:
           title: Pytest Coverage Report - Homebrew
           unique-id-for-comment: homebrew-tests
@@ -317,7 +317,7 @@ jobs:
 
       - name: Post collapsible pytest coverage comment (PR) - Homebrew
         if: github.event_name == 'pull_request'
-        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
+        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5
         with:
           issue-number: ${{ github.event.pull_request.number }}
           comment-id: ${{ steps.find-homebrew-comment.outputs.comment-id }}
@@ -407,7 +407,7 @@ jobs:
           body-includes: '<!-- ezsnmp-data-logger-python-valgrind -->'
 
       - name: Create A Comment For PR (Valgrind - Python)
-        uses: peter-evans/create-or-update-comment@53bb879dae21b4ebf0fd46fa5f5d8759e0995e88 # v5
+        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5
         if: github.event_name == 'pull_request'
         with:
           issue-number: ${{ github.event.pull_request.number }}
