@@ -6,7 +6,7 @@
 
 namespace ezsnmp_data_logger {
 
-std::string version() noexcept { return "2026.12.20"; }
+std::string version() noexcept { return "2026.12.29a0"; }
 
 std::string ezsnmp_target_version() noexcept { return "2026.12.19"; }
 

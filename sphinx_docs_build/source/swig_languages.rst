@@ -52,7 +52,7 @@ Python (CalSemVer)
 
 .. code-block:: bash
 
-   pip install "ezsnmp-data-logger>=2026.12.20"
+   pip install "ezsnmp-data-logger>=2026.12.29a0"
 
 .. code-block:: python
 

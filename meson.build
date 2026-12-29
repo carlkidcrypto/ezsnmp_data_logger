@@ -1,7 +1,7 @@
 project(
   'ezsnmp_data_logger',
   ['c', 'cpp'],
-  version: '2026.12.20',
+  version: '2026.12.29a0',
   license: 'MIT',
   default_options: [
     'cpp_std=c++17',
