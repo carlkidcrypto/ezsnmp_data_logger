@@ -28,12 +28,12 @@ jobs:
       use-shared-wheel-action: true
       wheel-obj-cache-dir: 'ezsnmp-obj-cache'
       wheel-prepare-windows-netsnmp: true
-      wheel-net-snmp-version: '5.10.pre2'
-      wheel-net-snmp-sha256: '7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc'
+      wheel-net-snmp-version: '5.10.rc2'
+      wheel-net-snmp-sha256: '968893ebdc49b0b7513074b1d4ac1eede4e19a87273b06a928e2b2cc35c00954'
       wheel-install-delvewheel: true
       python-version: '3.13'
       third-party-repo: 'carlkidcrypto/ezsnmp'
-      third-party-ref: 'v2026.12.19'
+      third-party-ref: 'v2026.12.29a0'
       third-party-path: 'third_party/ezsnmp'
       sdist-setup-cmd: >-
         sudo bash ./tools/prepare_linux_netsnmp.sh &&
