@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build minimal SHA-256-verified Net-SNMP 5.10.pre2 for self-contained Linux packages
-# (matching carlkidcrypto/ezsnmp v2026.12.19 standalone packaging).
+# Build minimal SHA-256-verified Net-SNMP 5.10.rc2 for self-contained Linux packages
+# (matching carlkidcrypto/ezsnmp v2026.12.29a0 standalone packaging).
 
-NETSNMP_VERSION="5.10.pre2"
-EXPECTED_SHA256="6bce4ef368db15ad0f400330d5a1433009d63f0a98ca8b2eca0f87abd3469bd6"
+NETSNMP_VERSION="5.10.rc2"
+EXPECTED_SHA256="9718da8edfd2091eded0da63a113e376aca6eacbd3a5765f05003a996a5f9180"
 PREFIX="${PREFIX:-/usr/local}"
 
 if [[ -x "${PREFIX}/bin/net-snmp-config" ]]; then

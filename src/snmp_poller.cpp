@@ -261,17 +261,33 @@ struct ScopedMaxRepeaters {
 
 EzSnmpPoller::EzSnmpPoller(DutConfig dut) : dut_(std::move(dut)) {
    auto const& sc = dut_.snmp;
-   session_ = std::make_unique<::SessionBase>(
-       dut_.dut_ip, std::to_string(sc.port_number), sc.version, sc.community,
-       sc.version == "3" ? sc.auth_protocol : "", sc.version == "3" ? sc.auth_passphrase : "",
-       sc.version == "3" ? sc.security_engine_id : "",
-       sc.version == "3" ? sc.context_engine_id : "", sc.version == "3" ? sc.security_level : "",
-       sc.version == "3" ? sc.context : "", sc.version == "3" ? sc.security_username : "",
-       sc.version == "3" ? sc.privacy_protocol : "", sc.version == "3" ? sc.privacy_passphrase : "",
-       sc.version == "3" ? sc.boots_time : "", std::to_string(sc.retries),
-       std::to_string(sc.timeout_seconds), sc.load_mibs, sc.mib_directories,
-       sc.print_enums_numerically, sc.print_full_oids, sc.print_oids_numerically,
-       sc.print_timeticks_numerically, sc.print_hex_strings, "");
+   ::SessionOptions opts;
+   opts.hostname = dut_.dut_ip;
+   opts.port_number = std::to_string(sc.port_number);
+   opts.version = sc.version;
+   opts.community = sc.community;
+   if (sc.version == "3") {
+      opts.auth_protocol = sc.auth_protocol;
+      opts.auth_passphrase = sc.auth_passphrase;
+      opts.security_engine_id = sc.security_engine_id;
+      opts.context_engine_id = sc.context_engine_id;
+      opts.security_level = sc.security_level;
+      opts.context = sc.context;
+      opts.security_username = sc.security_username;
+      opts.privacy_protocol = sc.privacy_protocol;
+      opts.privacy_passphrase = sc.privacy_passphrase;
+      opts.boots_time = sc.boots_time;
+   }
+   opts.retries = std::to_string(sc.retries);
+   opts.timeout = std::to_string(sc.timeout_seconds);
+   opts.load_mibs = sc.load_mibs;
+   opts.mib_directories = sc.mib_directories;
+   opts.print_enums_numerically = sc.print_enums_numerically;
+   opts.print_full_oids = sc.print_full_oids;
+   opts.print_oids_numerically = sc.print_oids_numerically;
+   opts.print_timeticks_numerically = sc.print_timeticks_numerically;
+   opts.print_hex_strings = sc.print_hex_strings;
+   session_ = std::make_unique<::SessionBase>(opts);
 }
 
 EzSnmpPoller::~EzSnmpPoller() = default;

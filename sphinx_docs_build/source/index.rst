@@ -6,7 +6,7 @@
 Welcome to EzSnmp Data Logger's Docs!
 ========================================
 
-**EzSnmp Data Logger** (``ezsnmp_data_logger``) is a self-contained, portable **C++17** SNMP telemetry engine built on top of `EzSnmp <https://github.com/carlkidcrypto/ezsnmp>`_ (`v2026.12.19` CalSemVer baseline).
+**EzSnmp Data Logger** (``ezsnmp_data_logger``) is a self-contained, portable **C++17** SNMP telemetry engine built on top of `EzSnmp <https://github.com/carlkidcrypto/ezsnmp>`_ (`v2026.12.29a0` CalSemVer baseline).
 
 1. **EzSnmp Network Layer:** Delegates all SNMPv1, SNMPv2c, and SNMPv3 ``get``, ``getnext``, ``walk``, ``bulkget``, ``bulkwalk``, and ``set`` requests to ``ezsnmp``'s C++17 ``SessionBase`` and ``Result`` classes.
 2. **Multi-Sink Storage Engine:** Decouples network polling from disk/database I/O with a bounded MPMC queue and persists telemetry to **SQLite3 (WAL)**, **CSV**, **JSONL**, **PostgreSQL / TimescaleDB**, and **Prometheus HTTP** (``/metrics``).

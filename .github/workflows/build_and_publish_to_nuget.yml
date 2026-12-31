@@ -29,8 +29,8 @@ jobs:
       build-runtimes: true
       runtime-matrix-json: '[{"os":"ubuntu-latest","rid":"linux-x64"},{"os":"macos-latest","rid":"osx-arm64"},{"os":"windows-latest","rid":"win-x64"}]'
       prepare-windows-netsnmp: true
-      net-snmp-version: '5.10.pre2'
-      net-snmp-sha256: '7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc'
+      net-snmp-version: '5.10.rc2'
+      net-snmp-sha256: '968893ebdc49b0b7513074b1d4ac1eede4e19a87273b06a928e2b2cc35c00954'
       runtime-setup-cmd: |
         if [ "${RUNNER_OS:-}" = "Linux" ]; then
           sudo apt-get update

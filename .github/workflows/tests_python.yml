@@ -56,8 +56,8 @@ jobs:
         .github/comment-valgrind-template.md
         .github/workflows/tests_python.yml
       prepare-windows-netsnmp: true
-      net-snmp-version: '5.10.pre2'
-      net-snmp-sha256: '7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc'
+      net-snmp-version: '5.10.rc2'
+      net-snmp-sha256: '968893ebdc49b0b7513074b1d4ac1eede4e19a87273b06a928e2b2cc35c00954'
       setup-linux: |
         sudo apt-get update
         sudo apt-get install -y build-essential swig pkg-config patchelf \

@@ -1,6 +1,6 @@
 param(
-    [string]$NetSnmpVersion = "5.10.pre2",
-    [string]$ExpectedSha256 = "7a5fc63515f0477d84fb160b6e8a2aee0196117d7e4ffe7d0fba2bdf3a8d72cc",
+    [string]$NetSnmpVersion = "5.10.rc2",
+    [string]$ExpectedSha256 = "968893ebdc49b0b7513074b1d4ac1eede4e19a87273b06a928e2b2cc35c00954",
     [string]$Arch = "x64",
     [string]$InstallPrefix = "C:\ezsnmp-netsnmp-dist"
 )

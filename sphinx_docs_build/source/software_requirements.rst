@@ -77,7 +77,7 @@ CalSemVer Versioning Requirements
 
 - **[VER-05]** ``ezsnmp_data_logger`` **Shall** standardize on ``ezsnmp``'s
   CalSemVer release line (``ezsnmp>=2026.12.19``, git submodule
-  ``third_party/ezsnmp`` pinned to ``v2026.12.19``).
+  ``third_party/ezsnmp`` pinned to ``v2026.12.29a0``).
 
 JSON Configuration & Validation Requirements
 ============================================
@@ -196,7 +196,7 @@ Self-Contained Multi-Language Packaging Requirements
   (``tools/prepare_linux_netsnmp.sh``, ``tools/prepare_macos_netsnmp.sh``,
   ``tools/prepare_windows_netsnmp.ps1``, and ``tools/prepare_ezsnmp_source.py``)
   **Shall** initialize the ``third_party/ezsnmp`` git submodule
-  (``v2026.12.19``) and build minimal SHA-256-verified Net-SNMP ``5.10.pre2``
+  (``v2026.12.29a0``) and build minimal SHA-256-verified Net-SNMP ``5.10.rc2``
   libraries with OpenSSL and Blumenthal-AES support. On macOS,
   ``tools/prepare_macos_netsnmp.sh`` **Shall** discover OpenSSL 3 exclusively
   via Homebrew (``/opt/homebrew/opt/openssl@3``, ``/usr/local/opt/openssl@3``)

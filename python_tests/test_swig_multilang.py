@@ -252,7 +252,7 @@ def test_netsnmp_5_10_build_requirements() -> None:
         return parsed[:2] >= (5, 10)
 
     assert _is_netsnmp_5_10_or_newer("5.10") is True
-    assert _is_netsnmp_5_10_or_newer("5.10.pre2") is True
+    assert _is_netsnmp_5_10_or_newer("5.10.rc2") is True
     assert _is_netsnmp_5_10_or_newer("5.11") is True
     assert _is_netsnmp_5_10_or_newer("6.0") is True
     assert _is_netsnmp_5_10_or_newer("5.9") is False
@@ -276,17 +276,17 @@ def test_netsnmp_5_10_build_requirements() -> None:
     assert 'VERSION_LESS "5.10"' in cmake_content
     assert "C:/ezsnmp-netsnmp-dist" in cmake_content
 
-    # 4. Verify Net-SNMP provisioning scripts standardize on 5.10.pre2
+    # 4. Verify Net-SNMP provisioning scripts standardize on 5.10.rc2
     linux_script = (REPO_ROOT / "tools" / "prepare_linux_netsnmp.sh").read_text(encoding="utf-8")
-    assert 'NETSNMP_VERSION="5.10.pre2"' in linux_script
+    assert 'NETSNMP_VERSION="5.10.rc2"' in linux_script
 
     macos_script = (REPO_ROOT / "tools" / "prepare_macos_netsnmp.sh").read_text(encoding="utf-8")
-    assert 'NETSNMP_VERSION="5.10.pre2"' in macos_script
+    assert 'NETSNMP_VERSION="5.10.rc2"' in macos_script
 
     windows_script = (REPO_ROOT / "tools" / "prepare_windows_netsnmp.ps1").read_text(
         encoding="utf-8"
     )
-    assert "5.10.pre2" in windows_script
+    assert "5.10.rc2" in windows_script
 
     # 5. Verify GitHub Actions workflows compile with Net-SNMP 5.10
     workflows_dir = REPO_ROOT / ".github" / "workflows"
