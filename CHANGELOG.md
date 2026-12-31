@@ -1,6 +1,41 @@
-Last Updated: 2026-12-21 03:05:28 UTC
+Last Updated: 2026-12-31 05:45:28 UTC
 
 # Changelog
+
+<a name="v2026.12.29a0"></a>
+## [v2026.12.29a0](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.12.20...v2026.12.29a0) (2026-12-30)
+
+### Changes
+
+#### Build System
+- build(deps): bump the github-actions group with 3 updates ([#270](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/270))
+- build(deps): bump the github-actions group with 3 updates ([#248](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/248))
+
+#### Code Refactoring
+- refactor(ci): collapse tests_python.yml onto reusable_tests_python.yml[@c83da38](https://github.com/c83da38) ([#261](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/261))
+- refactor(ci): collapse ASan/desktop workflows, drop local build-wheels, bump shared-workflows to e81b0e5 ([#259](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/259))
+- refactor(tools): delegate packaging & SWIG scripts to shared-workflows shims ([#260](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/260))
+- refactor(tools): sync canonical prepare_sqlite3_amalgamation.py from shared-workflows[@8253c5e](https://github.com/8253c5e) ([#257](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/257))
+
+#### Documentation Updates
+- docs(readme): add Star History chart ([#264](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/264))
+- docs(iter-5): add Doxygen comments to SqliteSink and PsqlSink public methods ([#241](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/241))
+- docs(iter-4): add docstrings to StudioHttpServer, StudioRequestHandler, and LocaleManager ([#240](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/240))
+- docs(iter-3): add docstrings to all public CliSubprocessBridge methods ([#239](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/239))
+- docs(iter-2): document metric fields, sink options, and minimal JSON example ([#238](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/238))
+- docs(iter-1): enforce 80-char line length in software_requirements.rst ([#237](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/237))
+- docs: add versioned documentation for v2026.12.20 ([#234](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/234))
+
+#### Maintenance
+- chore(deps): bump third_party/ezsnmp to v2026.12.29a0 and Net-SNMP to 5.10.rc2 ([#274](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/274))
+- chore(release): v2026.12.29a0 ([#271](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/271))
+- chore(ci): bump shared-workflows to 8253c5e and remove unused build-distribution action ([#256](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/256))
+- chore(ci): bump carlkidcrypto/shared-workflows to 15a01813136d ([#249](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/249))
+
+#### Updates & Improvements
+- [changelog] Update CHANGELOG.md ([#233](https://github.com/carlkidcrypto/ezsnmp_data_logger/issues/233))
+
+---
 
 <a name="v2026.12.20"></a>
 ## [v2026.12.20](https://github.com/carlkidcrypto/ezsnmp_data_logger/compare/v2026.12.16b0...v2026.12.20) (2026-12-20)
