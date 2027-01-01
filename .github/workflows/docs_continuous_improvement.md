@@ -15,6 +15,22 @@ model: sonnet
 imports:
   - carlkidcrypto/shared-workflows/shared/docs-continuous-improvement-core.md@e81b0e5715f292f1345242a415aa4da1e4a95899
   - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@e81b0e5715f292f1345242a415aa4da1e4a95899
+tools:
+  github: false
+  edit:
+  bash: true
+steps:
+  - name: Pre-fetch and run docs audit
+    run: |
+      mkdir -p /tmp/gh-aw/agent
+      if [ -f ".github/scripts/audit_docs.py" ]; then
+        cp .github/scripts/audit_docs.py /tmp/gh-aw/agent/audit_docs.py
+      else
+        curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+          "https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/main/scripts/audit_docs.py" \
+          -o /tmp/gh-aw/agent/audit_docs.py
+      fi
+      python3 /tmp/gh-aw/agent/audit_docs.py > /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
 ---
 
 # Documentation Continuous Improvement
@@ -63,3 +79,8 @@ PR body must include:
 - Files updated
 - Types of improvements (typos, clarifications, docstrings, etc.)
 - Any follow-up documentation gaps discovered
+
+## Pre-Computed Audit
+
+- Read `/tmp/gh-aw/agent/docs_audit.txt` first (generated before the agent started) instead of curling external scripts.
+- Re-run `python3 /tmp/gh-aw/agent/audit_docs.py` locally after edits to verify zero regressions.
