@@ -25,12 +25,16 @@ steps:
       mkdir -p /tmp/gh-aw/agent
       if [ -f ".github/scripts/audit_docs.py" ]; then
         cp .github/scripts/audit_docs.py /tmp/gh-aw/agent/audit_docs.py
-      else
-        curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
-          "https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/main/scripts/audit_docs.py" \
-          -o /tmp/gh-aw/agent/audit_docs.py
+      elif ! curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+        "https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/75599aad2a535029909b7e47909b9a53e7e028c3/scripts/audit_docs.py" \
+        -o /tmp/gh-aw/agent/audit_docs.py; then
+        rm -f /tmp/gh-aw/agent/audit_docs.py
+        echo "Audit unavailable: failed to fetch audit_docs.py" > /tmp/gh-aw/agent/docs_audit.txt
       fi
-      python3 /tmp/gh-aw/agent/audit_docs.py > /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
+      if [ -f /tmp/gh-aw/agent/audit_docs.py ]; then
+        python3 /tmp/gh-aw/agent/audit_docs.py --source-dir ezsnmp_data_logger > /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
+        python3 -c "import importlib.util, pathlib; spec=importlib.util.spec_from_file_location('audit_docs','/tmp/gh-aw/agent/audit_docs.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); root=pathlib.Path('sphinx_docs_build/source'); [print(f'{f}:{ln}: {desc}') for f in sorted(root.rglob('*.rst')) if f.is_file() for ln,desc,_,_ in m.audit_file(f)]" >> /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
+      fi
 ---
 
 # Documentation Continuous Improvement
@@ -63,6 +67,11 @@ Audit and improve:
 - Keep edits small and focused each run (no massive rewrites).
 - When opening the PR, consult the `pull-request-guide` skill.
 
+## Pre-Computed Audit
+
+- Read `/tmp/gh-aw/agent/docs_audit.txt` first (generated before the agent started) instead of curling external scripts.
+- If `/tmp/gh-aw/agent/audit_docs.py` is present, re-run `python3 /tmp/gh-aw/agent/audit_docs.py --source-dir ezsnmp_data_logger` (and check `sphinx_docs_build/source/**/*.rst` via `audit_file()`) locally after edits to verify zero regressions.
+
 ## skill: `pull-request-guide`
 ---
 description: Conventions and required body contents for documentation improvement PRs.
@@ -79,8 +88,3 @@ PR body must include:
 - Files updated
 - Types of improvements (typos, clarifications, docstrings, etc.)
 - Any follow-up documentation gaps discovered
-
-## Pre-Computed Audit
-
-- Read `/tmp/gh-aw/agent/docs_audit.txt` first (generated before the agent started) instead of curling external scripts.
-- Re-run `python3 /tmp/gh-aw/agent/audit_docs.py` locally after edits to verify zero regressions.
