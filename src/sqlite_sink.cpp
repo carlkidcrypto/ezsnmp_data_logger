@@ -44,40 +44,48 @@ SqliteSink::SqliteSink(SinkConfig const& cfg)
       throw SinkError("SqliteSink: cannot open '" + cfg.sqlite_path + "': " + err);
    }
 
-   exec("PRAGMA journal_mode = WAL;");
-   exec("PRAGMA synchronous = NORMAL;");
-   exec("PRAGMA temp_store = MEMORY;");
-   exec("PRAGMA busy_timeout = 5000;");
+   // The destructor does not run if the constructor throws, so release the handle here.
+   try {
+      exec("PRAGMA journal_mode = WAL;");
+      exec("PRAGMA synchronous = NORMAL;");
+      exec("PRAGMA temp_store = MEMORY;");
+      exec("PRAGMA busy_timeout = 5000;");
 
-   exec(
-       "CREATE TABLE IF NOT EXISTS series ("
-       "  series_id   INTEGER PRIMARY KEY AUTOINCREMENT,"
-       "  dut_name    TEXT NOT NULL,"
-       "  dut_ip      TEXT NOT NULL,"
-       "  metric_name TEXT NOT NULL,"
-       "  oid         TEXT NOT NULL,"
-       "  UNIQUE(dut_name, metric_name, oid)"
-       ");");
+      exec(
+          "CREATE TABLE IF NOT EXISTS series ("
+          "  series_id   INTEGER PRIMARY KEY AUTOINCREMENT,"
+          "  dut_name    TEXT NOT NULL,"
+          "  dut_ip      TEXT NOT NULL,"
+          "  metric_name TEXT NOT NULL,"
+          "  oid         TEXT NOT NULL,"
+          "  UNIQUE(dut_name, metric_name, oid)"
+          ");");
 
-   exec(
-       "CREATE TABLE IF NOT EXISTS samples ("
-       "  ts_unix_ns  INTEGER NOT NULL,"
-       "  series_id   INTEGER NOT NULL,"
-       "  oid_index   TEXT NOT NULL DEFAULT '',"
-       "  snmp_type   TEXT NOT NULL DEFAULT '',"
-       "  raw_value   TEXT NOT NULL DEFAULT '',"
-       "  type_tag    INTEGER NOT NULL,"
-       "  i64         INTEGER,"
-       "  f64         REAL,"
-       "  str_val     TEXT,"
-       "  status      INTEGER NOT NULL,"
-       "  FOREIGN KEY(series_id) REFERENCES series(series_id)"
-       ");");
+      exec(
+          "CREATE TABLE IF NOT EXISTS samples ("
+          "  ts_unix_ns  INTEGER NOT NULL,"
+          "  series_id   INTEGER NOT NULL,"
+          "  oid_index   TEXT NOT NULL DEFAULT '',"
+          "  snmp_type   TEXT NOT NULL DEFAULT '',"
+          "  raw_value   TEXT NOT NULL DEFAULT '',"
+          "  type_tag    INTEGER NOT NULL,"
+          "  i64         INTEGER,"
+          "  f64         REAL,"
+          "  str_val     TEXT,"
+          "  status      INTEGER NOT NULL,"
+          "  FOREIGN KEY(series_id) REFERENCES series(series_id)"
+          ");");
 
-   exec("CREATE INDEX IF NOT EXISTS idx_samples_series_ts ON samples(series_id, ts_unix_ns DESC);");
-   exec("CREATE INDEX IF NOT EXISTS idx_samples_ts ON samples(ts_unix_ns DESC);");
+      exec(
+          "CREATE INDEX IF NOT EXISTS idx_samples_series_ts ON samples(series_id, ts_unix_ns "
+          "DESC);");
+      exec("CREATE INDEX IF NOT EXISTS idx_samples_ts ON samples(ts_unix_ns DESC);");
 
-   prepare_statements();
+      prepare_statements();
+   } catch (...) {
+      close();
+      throw;
+   }
 }
 
 SqliteSink::~SqliteSink() { close(); }

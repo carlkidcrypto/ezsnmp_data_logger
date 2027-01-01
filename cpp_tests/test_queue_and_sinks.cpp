@@ -1,4 +1,7 @@
+#include <sqlite3.h>
+
 #include <cstring>
+#include <fstream>
 #include <thread>
 
 #include "ezsnmp_data_logger/csv_sink.h"
@@ -461,4 +464,73 @@ TEST(SqliteSinkTest, CommitsByElapsedTimeAndToleratesRepeatedFlushAndClose) {
    sink.close();
    EXPECT_NO_THROW(sink.close());
    EXPECT_THROW(sink.write(b), SinkError);
+}
+
+namespace {
+
+void run_sql(std::string const& db_path, char const* sql) {
+   sqlite3* db = nullptr;
+   ASSERT_EQ(sqlite3_open(db_path.c_str(), &db), SQLITE_OK);
+   EXPECT_EQ(sqlite3_exec(db, sql, nullptr, nullptr, nullptr), SQLITE_OK);
+   sqlite3_close(db);
+}
+
+template <typename Fn>
+std::string sink_error_message(Fn&& fn) {
+   try {
+      fn();
+   } catch (SinkError const& e) {
+      return e.what();
+   }
+   return "";
+}
+
+} // namespace
+
+TEST(SqliteSinkTest, RejectsFileThatIsNotADatabase) {
+   ScopedTempDir tmp("ezsnmp_sqlite_corrupt_");
+   SinkConfig cfg;
+   cfg.type = "sqlite3";
+   cfg.sqlite_path = (tmp.path() / "corrupt.sqlite").string();
+   std::ofstream(cfg.sqlite_path) << std::string(1024, 'x');
+
+   std::string const msg = sink_error_message([&] { SqliteSink sink(cfg); });
+   EXPECT_NE(msg.find("SqliteSink SQL error"), std::string::npos) << msg;
+}
+
+TEST(SqliteSinkTest, RejectsIncompatibleExistingSchema) {
+   ScopedTempDir tmp("ezsnmp_sqlite_schema_");
+   SinkConfig cfg;
+   cfg.type = "sqlite3";
+   cfg.sqlite_path = (tmp.path() / "schema.sqlite").string();
+   run_sql(cfg.sqlite_path, "CREATE TABLE series (series_id INTEGER PRIMARY KEY);");
+
+   std::string const msg = sink_error_message([&] { SqliteSink sink(cfg); });
+   EXPECT_NE(msg.find("prepare select series failed"), std::string::npos) << msg;
+}
+
+TEST(SqliteSinkTest, ReportsRejectedSeriesAndSampleInserts) {
+   ScopedTempDir tmp("ezsnmp_sqlite_reject_");
+   SinkConfig cfg;
+   cfg.type = "sqlite3";
+   cfg.sqlite_path = (tmp.path() / "reject.sqlite").string();
+   {
+      SqliteSink create_schema(cfg);
+   }
+   run_sql(cfg.sqlite_path,
+           "CREATE TRIGGER no_series BEFORE INSERT ON series WHEN NEW.metric_name = 'bad_series' "
+           "BEGIN SELECT RAISE(ABORT, 'series rejected'); END;"
+           "CREATE TRIGGER no_sample BEFORE INSERT ON samples WHEN NEW.i64 = 13 "
+           "BEGIN SELECT RAISE(ABORT, 'sample rejected'); END;");
+
+   SqliteSink sink(cfg);
+   Batch b;
+   b.dut_name = "reject-dut";
+   b.samples = {Sample::make_int("bad_series", "1.1", 1)};
+   std::string msg = sink_error_message([&] { sink.write(b); });
+   EXPECT_NE(msg.find("insert series failed: series rejected"), std::string::npos) << msg;
+
+   b.samples = {Sample::make_int("ok", "1.2", 13)};
+   msg = sink_error_message([&] { sink.write(b); });
+   EXPECT_NE(msg.find("insert sample failed: sample rejected"), std::string::npos) << msg;
 }
