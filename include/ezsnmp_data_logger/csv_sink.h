@@ -17,12 +17,39 @@ namespace ezsnmp_data_logger {
  */
 class CsvSink : public ISink {
   public:
+   /**
+    * @brief Initialize the CSV sink and ensure the target output directory exists.
+    * @param cfg Sink configuration supplying ``dir`` and ``flush_every_n``.
+    * @throws SinkError If the output directory cannot be created.
+    */
    explicit CsvSink(SinkConfig const& cfg);
+
+   /**
+    * @brief Flush all buffered CSV rows and close open per-DUT file handles.
+    */
    ~CsvSink() override;
 
+   /**
+    * @brief Buffer RFC-4180 CSV rows for a polled batch, flushing when the threshold is reached.
+    * @param batch Timestamped batch of SNMP samples to serialize.
+    * @throws SinkError If the per-DUT CSV file cannot be opened for appending.
+    */
    void write(Batch const& batch) override;
+
+   /**
+    * @brief Write all buffered rows to disk and flush every open CSV file stream.
+    */
    void flush() override;
+
+   /**
+    * @brief Flush pending rows and close all open per-DUT CSV file streams without throwing.
+    */
    void close() noexcept override;
+
+   /**
+    * @brief Return the sink type identifier (``"csv"``).
+    * @return Sink type name.
+    */
    std::string name() const override { return "csv"; }
 
   private:
