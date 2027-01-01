@@ -66,6 +66,7 @@ class DesktopLoggerStudio:
         schedule_refresh: bool = True,
         locale_mgr: LocaleManager | None = None,
     ) -> None:
+        """Initialize the Tkinter Desktop Studio window, widgets, and optional refresh loop."""
         self.bridge = bridge
         self.config_doc: dict[str, Any] = self.bridge.load_config_dict()
         gui_cfg = (
@@ -1147,6 +1148,7 @@ class DesktopLoggerStudio:
     # --- Synchronization Helpers ---
 
     def reload_from_disk(self) -> None:
+        """Reload the JSON configuration from disk and refresh all editor and form tabs."""
         raw = self.bridge.load_config_text()
         self.config_doc = json.loads(raw)
         self.cfg_path_var.set(
@@ -1260,6 +1262,7 @@ class DesktopLoggerStudio:
     # --- Actions (Every action goes through CliSubprocessBridge!) ---
 
     def action_open_config(self) -> None:
+        """Prompt the user to open another JSON configuration file and reload the studio."""
         chosen = filedialog.askopenfilename(
             title=self.locale.t(
                 "dialogs.open_config_title",
@@ -1279,26 +1282,31 @@ class DesktopLoggerStudio:
             self.reload_from_disk()
 
     def action_save_all(self) -> None:
+        """Persist the in-memory configuration dictionary to disk and reload all tabs."""
         res = self.bridge.save_config_dict(self.config_doc)
         self.reload_from_disk()
         self._update_audit_banner(res.get("audit"))
 
     def action_start_run(self) -> None:
+        """Start continuous CLI telemetry polling via the subprocess bridge."""
         res = self.bridge.start_run()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_stop_run(self) -> None:
+        """Stop the active CLI telemetry polling subprocess and refresh live KPIs."""
         res = self.bridge.stop_run()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_run_once(self) -> None:
+        """Execute a single telemetry collection cycle via the CLI and refresh live KPIs."""
         res = self.bridge.run_once()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_probe_all(self) -> None:
+        """Run an on-demand CLI SNMP probe across all enabled DUTs and display the results."""
         res = self.bridge.probe()
         self._update_audit_banner(res.get("audit"))
         if res.get("data"):
@@ -1306,6 +1314,7 @@ class DesktopLoggerStudio:
             self._populate_request_results_from_probe(res["data"])
 
     def action_probe_selected_dut(self) -> None:
+        """Run an on-demand CLI SNMP probe for the currently selected DUT."""
         dut_name = str(self.dut_vars["name"].get()).strip()
         res = self.bridge.probe(dut_name=dut_name)
         self._update_audit_banner(res.get("audit"))
@@ -1342,6 +1351,7 @@ class DesktopLoggerStudio:
         )
 
     def action_validate_saved(self) -> None:
+        """Validate the saved JSON configuration file via the CLI and update the status bar."""
         res = self.bridge.validate()
         self._update_audit_banner(res.get("audit"))
         rep = res.get("data") or {}
@@ -1365,6 +1375,7 @@ class DesktopLoggerStudio:
             )
 
     def action_add_dut(self) -> None:
+        """Append a new default stub-mode DUT entry to the configuration and save."""
         duts = self.config_doc.setdefault("duts", [])
         new_name = f"dut-{len(duts) + 1}"
         duts.append(
@@ -1389,6 +1400,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_remove_dut(self) -> None:
+        """Remove the currently selected DUT from the configuration and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1397,6 +1409,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_apply_dut(self) -> None:
+        """Apply edited DUT and SNMP form values to the selected DUT and save."""
         duts = self.config_doc.setdefault("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1421,6 +1434,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_add_metric(self) -> None:
+        """Append a new SNMP metric definition to the currently selected DUT and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1436,6 +1450,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_remove_metric(self) -> None:
+        """Remove the selected metric row from the currently selected DUT and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1449,6 +1464,7 @@ class DesktopLoggerStudio:
             self.action_save_all()
 
     def action_execute_ezsnmp_request(self) -> None:
+        """Execute an interactive SNMP get/walk/bulk/set request via the CLI and display results."""
         dut = self.req_dut_var.get().strip()
         op = self.req_op_var.get().strip()
         raw_oids = [x.strip() for x in self.req_oid_var.get().split(",") if x.strip()]
@@ -1512,6 +1528,7 @@ class DesktopLoggerStudio:
         )
 
     def action_apply_settings_tab(self) -> None:
+        """Apply logger, sink, theme, and locale form values to the configuration and save."""
         lg = self.config_doc.setdefault("logger", {})
         lg["poll_interval_ms"] = int(self.settings_vars["poll_interval_ms"].get() or 1000)
         lg["queue_depth"] = int(self.settings_vars["queue_depth"].get() or 100000)
@@ -1570,6 +1587,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_inspect_sinks(self) -> None:
+        """Query persisted sink rows via the CLI inspector and populate the explorer table."""
         res = self.bridge.inspect(
             limit=int(self.exp_limit_var.get() or 50),
             dut=self.exp_dut_var.get().strip(),
@@ -1595,6 +1613,7 @@ class DesktopLoggerStudio:
             )
 
     def action_load_template(self) -> None:
+        """Load the selected CLI configuration template into the JSON editor widget."""
         res = self.bridge.init_config_template(self.tpl_var.get())
         self._update_audit_banner(res.get("audit"))
         if res["ok"] and res["stdout"].strip():
@@ -1609,6 +1628,7 @@ class DesktopLoggerStudio:
             )
 
     def action_validate_editor(self) -> None:
+        """Validate the current JSON editor text via the CLI without overwriting the file."""
         raw = self.json_editor.get("1.0", tk.END)
         res = self.bridge.validate(config_text=raw)
         self._update_audit_banner(res.get("audit"))
@@ -1633,6 +1653,7 @@ class DesktopLoggerStudio:
             )
 
     def action_save_editor_json(self) -> None:
+        """Save the JSON editor contents to disk, report validation status, and reload tabs."""
         raw = self.json_editor.get("1.0", tk.END)
         try:
             res = self.bridge.save_config_text(raw)
@@ -1664,6 +1685,7 @@ class DesktopLoggerStudio:
             )
 
     def action_show_schema(self) -> None:
+        """Fetch the JSON Schema from the CLI and display it in a read-only popup window."""
         res = self.bridge.schema()
         self._update_audit_banner(res.get("audit"))
         if res["ok"]:
@@ -1862,6 +1884,7 @@ class DesktopLoggerStudio:
             c.create_line(*coords, fill=color, width=2, smooth=False)
 
     def refresh_live_state(self, reschedule: bool = True) -> None:
+        """Refresh dashboard KPIs, charts, CLI log tail, and audit history from the bridge."""
         snap = self.bridge.snapshot()
         st = snap["stats"]
         self.kpi_vars["state"].set("RUNNING" if snap["running"] else "IDLE")
@@ -1901,6 +1924,7 @@ class DesktopLoggerStudio:
             self._after_id = self.root.after(self.refresh_ms, self.refresh_live_state)
 
     def on_close(self) -> None:
+        """Cancel the refresh timer, stop any running CLI subprocess, and destroy the window."""
         if self._after_id is not None:
             try:
                 self.root.after_cancel(self._after_id)
