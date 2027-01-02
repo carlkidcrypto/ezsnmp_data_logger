@@ -17,7 +17,7 @@ Prerequisites
 -------------
 - macOS 11.0 (Big Sur) or newer.
 - Apple Silicon (``arm64``) or Intel (``x86_64``).
-- Optional: Python 3.11, 3.12, 3.13, or 3.14 (only required when using pip; standalone DMG does not require Python).
+- Optional: Python 3.11, 3.12, 3.13, 3.14, or 3.15 (only required when using pip; standalone DMG does not require Python).
 
 1. Standalone Disk Image (DMG) — No Python Required
 ---------------------------------------------------
@@ -75,7 +75,7 @@ Windows Installation
 Prerequisites
 -------------
 - Windows 10, Windows 11, or Windows Server 2019/2022 (64-bit AMD64 or ARM64).
-- Optional: Python 3.11, 3.12, 3.13, or 3.14 (only required when using pip; standalone EXE/Setup does not require Python).
+- Optional: Python 3.11, 3.12, 3.13, 3.14, or 3.15 (only required when using pip; standalone EXE/Setup does not require Python).
 
 1. Standalone Installer & Portable Executable — No Python Required
 ------------------------------------------------------------------
@@ -139,7 +139,7 @@ Supported Distributions
 -----------------------
 - **glibc-based distributions:** Ubuntu (20.04+), Debian (11+), Fedora (38+), RHEL/CentOS (8+), Arch Linux.
 - **musl-based distributions:** Alpine Linux (3.18+).
-- Python 3.11, 3.12, 3.13, or 3.14.
+- Python 3.11, 3.12, 3.13, 3.14, or 3.15.
 
 1. Standalone Packages (.deb & .rpm) — No Python Required
 ---------------------------------------------------------
@@ -195,7 +195,7 @@ Verify the CLI:
 
    ezsnmp-data-logger version
 
-2. Install Desktop Menu Entry (.desktop)
+3. Install Desktop Menu Entry (.desktop)
 ----------------------------------------
 On desktop Linux (GNOME, KDE, XFCE):
 
@@ -206,7 +206,7 @@ On desktop Linux (GNOME, KDE, XFCE):
 
 The application will now appear in your application launcher menu under **Development** and **System** with its custom PNG icon.
 
-3. Headless Server & Cloud Deployment
+4. Headless Server & Cloud Deployment
 -------------------------------------
 On headless servers without an X11 or Wayland display server, ``ezsnmp-data-logger-gui`` automatically detects the absence of a display and starts the **Browser Web Studio**:
 
@@ -217,7 +217,7 @@ On headless servers without an X11 or Wayland display server, ``ezsnmp-data-logg
 
 Access the studio from any browser at ``http://<server-ip>:8765``.
 
-4. Running as a Systemd Service
+5. Running as a Systemd Service
 -------------------------------
 To run continuous SNMP polling as a background service on Linux:
 
