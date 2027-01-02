@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -73,6 +74,42 @@ def test_install_shortcuts_linux_creates_desktop_entries(tmp_path: Path) -> None
         text = p.read_text(encoding="utf-8")
         assert "Name=EzSnmp Data Logger" in text
         assert "-m ezsnmp_data_logger.cli gui --frontend web" in text
+
+
+def test_install_shortcuts_macos_writes_executable_launcher(tmp_path: Path) -> None:
+    exec_path = Path("/usr/bin/python3")
+    created = shortcuts.install_shortcuts(
+        platform="darwin",
+        executable=exec_path,
+        home_dir=tmp_path,
+    )
+    launcher = tmp_path / "Desktop" / "EzSnmp Data Logger.command"
+    assert created == [str(launcher)]
+    assert launcher.is_file()
+    assert launcher.read_text(encoding="utf-8") == (
+        f'#!/bin/bash\nexec "{exec_path}" -m ezsnmp_data_logger.cli gui --frontend tk\n'
+    )
+    if os.name != "nt":
+        assert launcher.stat().st_mode & 0o111
+
+
+def test_install_shortcuts_with_no_locations_writes_nothing(tmp_path: Path) -> None:
+    created = shortcuts.install_shortcuts(
+        desktop=False, start_menu=False, platform="linux", home_dir=tmp_path
+    )
+    assert created == []
+    assert not list(tmp_path.iterdir())
+
+
+def test_linux_entry_falls_back_to_theme_icon_when_bundle_missing(tmp_path: Path) -> None:
+    with patch.object(shortcuts.Path, "is_file", return_value=False):
+        created = shortcuts.install_shortcuts(
+            desktop=False,
+            platform="linux",
+            executable=Path("/usr/bin/python3"),
+            home_dir=tmp_path,
+        )
+    assert "Icon=ezsnmp-data-logger\n" in Path(created[0]).read_text(encoding="utf-8")
 
 
 def test_install_shortcuts_cli_dry_run(capsys) -> None:
