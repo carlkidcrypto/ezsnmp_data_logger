@@ -22,12 +22,39 @@ namespace ezsnmp_data_logger {
  */
 class PrometheusSink : public ISink {
   public:
+   /**
+    * @brief Construct the Prometheus sink and start the embedded HTTP exposition server.
+    * @param cfg Sink configuration supplying ``prometheus_host``, ``prometheus_port``,
+    *            and ``prometheus_prefix``.
+    * @throws SinkError If socket creation, binding, or listening fails.
+    */
    explicit PrometheusSink(SinkConfig const& cfg);
+
+   /**
+    * @brief Stop the embedded HTTP server thread and close the listening socket.
+    */
    ~PrometheusSink() override;
 
+   /**
+    * @brief Update cached numeric SNMP gauge values from a polled batch for subsequent scrapes.
+    * @param batch Timestamped batch of SNMP samples to expose.
+    */
    void write(Batch const& batch) override;
+
+   /**
+    * @brief No-op flush hook (metrics are served directly from in-memory state on scrape).
+    */
    void flush() override;
+
+   /**
+    * @brief Stop the HTTP server loop, join the background thread, and close the listening socket.
+    */
    void close() override;
+
+   /**
+    * @brief Return the sink type identifier (``"prometheus"``).
+    * @return Sink type name.
+    */
    std::string name() const override { return "prometheus"; }
 
    /**
