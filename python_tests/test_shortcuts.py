@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -76,17 +77,20 @@ def test_install_shortcuts_linux_creates_desktop_entries(tmp_path: Path) -> None
 
 
 def test_install_shortcuts_macos_writes_executable_launcher(tmp_path: Path) -> None:
+    exec_path = Path("/usr/bin/python3")
     created = shortcuts.install_shortcuts(
         platform="darwin",
-        executable=Path("/usr/bin/python3"),
+        executable=exec_path,
         home_dir=tmp_path,
     )
     launcher = tmp_path / "Desktop" / "EzSnmp Data Logger.command"
     assert created == [str(launcher)]
+    assert launcher.is_file()
     assert launcher.read_text(encoding="utf-8") == (
-        '#!/bin/bash\nexec "/usr/bin/python3" -m ezsnmp_data_logger.cli gui --frontend tk\n'
+        f'#!/bin/bash\nexec "{exec_path}" -m ezsnmp_data_logger.cli gui --frontend tk\n'
     )
-    assert launcher.stat().st_mode & 0o111
+    if os.name != "nt":
+        assert launcher.stat().st_mode & 0o111
 
 
 def test_install_shortcuts_with_no_locations_writes_nothing(tmp_path: Path) -> None:
